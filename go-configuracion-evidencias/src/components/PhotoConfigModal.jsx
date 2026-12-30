@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronUp, Plus, Search, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Search, Trash2, X } from "lucide-react";
 import {
   CLIENTS,
   PHOTO_TYPE_CATALOG,
@@ -428,14 +428,9 @@ export default function PhotoConfigModal({
                             </span>
                           </span>
 
-                          {client.alreadyAdded ? (
+                          {client.alreadyAdded && (
                             <span className="text-[11px] font-medium px-[8px] py-[2px] rounded-full bg-[var(--surface-secondary)] text-[var(--text-medium)] shrink-0">
                               Agregado
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-[4px] text-[12px] font-semibold text-[var(--primary-main)] shrink-0">
-                              <Plus size={14} aria-hidden="true" />
-                              Agregar
                             </span>
                           )}
                         </button>
