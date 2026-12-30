@@ -394,13 +394,14 @@ export default function PhotoConfigModal({
                     aria-expanded={autocompleteOpen}
                     aria-autocomplete="list"
                     className={[
-                      "go-focus w-full h-[40px] pl-[36px] pr-[36px] rounded-[8px] bg-white border text-[14px] leading-[18px] text-[var(--text-high)] placeholder:text-[var(--text-low)] transition-colors",
+                      "go-focus w-full h-[40px] pl-[36px] rounded-[8px] bg-white border text-[14px] leading-[18px] text-[var(--text-high)] placeholder:text-[var(--text-low)] transition-colors",
+                      clientSearch ? "pr-[36px]" : "pr-[12px]",
                       autocompleteOpen
                         ? "border-[var(--text-high)]"
                         : "border-[var(--border-default)] hover:border-[var(--text-medium)]",
                     ].join(" ")}
                   />
-                  {clientSearch ? (
+                  {clientSearch && (
                     <button
                       type="button"
                       onClick={() => {
@@ -411,23 +412,6 @@ export default function PhotoConfigModal({
                       className="absolute right-[8px] top-1/2 -translate-y-1/2 w-[24px] h-[24px] rounded-[6px] inline-flex items-center justify-center text-[var(--text-low)] hover:text-[var(--text-high)] hover:bg-[var(--surface-secondary)]"
                     >
                       <X size={14} />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setAutocompleteOpen((v) => !v)}
-                      aria-label={
-                        autocompleteOpen
-                          ? "Cerrar listado de clientes"
-                          : "Abrir listado de clientes"
-                      }
-                      className="absolute right-[8px] top-1/2 -translate-y-1/2 w-[24px] h-[24px] rounded-[6px] inline-flex items-center justify-center text-[var(--text-medium)] hover:text-[var(--text-high)] hover:bg-[var(--surface-secondary)]"
-                    >
-                      {autocompleteOpen ? (
-                        <ChevronUp size={16} />
-                      ) : (
-                        <ChevronDown size={16} />
-                      )}
                     </button>
                   )}
                 </div>
