@@ -511,14 +511,8 @@ export default function PhotoConfigModal({
                           key={client.id}
                           className="px-[14px] py-[10px] flex items-center justify-between gap-[12px] bg-white"
                         >
-                          <div className="flex items-center gap-[10px] min-w-0 flex-1">
-                            <span
-                              className="w-[26px] h-[26px] rounded-full text-[11px] font-bold inline-flex items-center justify-center shrink-0 bg-[var(--surface-secondary)] text-[var(--text-high)] border border-[var(--border-default)]"
-                              aria-hidden="true"
-                            >
-                              {client.short}
-                            </span>
-                            <span className="text-[14px] leading-[18px] font-medium text-[var(--text-high)] truncate">
+                          <div className="min-w-0 flex-1">
+                            <span className="text-[14px] leading-[18px] font-medium text-[var(--text-high)] truncate block">
                               {client.name}
                             </span>
                           </div>
