@@ -4,7 +4,6 @@ import {
   CLIENTS,
   PHOTO_TYPE_CATALOG,
   buildUniformClientRules,
-  formatClientListText,
   summarizeClientRules,
 } from "../data/configData.js";
 
@@ -505,44 +504,13 @@ export default function PhotoConfigModal({
                 </div>
               </div>
 
-              {/* Live Summary Preview */}
-              <div className="flex flex-wrap items-center gap-[8px] text-[12px]">
-                {summary.totalActive === 0 ? (
+              {summary.totalActive === 0 && (
+                <div className="text-[12px]">
                   <span className="text-[var(--error-text)] font-medium">
                     Selecciona al menos un cliente para guardar esta evidencia.
                   </span>
-                ) : (
-                  <>
-                    <span className="text-[var(--text-medium)] font-medium">
-                      Vista previa:
-                    </span>
-                    {summary.requiredClients.length > 0 && (
-                      <span className="inline-flex items-center gap-[5px] px-[8px] py-[3px] rounded-full bg-[var(--warning-background)] border border-[var(--palette-light-orange-300)] text-[var(--warning-text)] font-medium">
-                        <span className="w-[6px] h-[6px] rounded-full bg-[var(--warning-text)]" />
-                        <span>Obligatoria:</span>
-                        <strong className="font-semibold text-[var(--text-high)]">
-                          {formatClientListText(
-                            summary.requiredClients,
-                            summary.isAllClients
-                          )}
-                        </strong>
-                      </span>
-                    )}
-                    {summary.optionalClients.length > 0 && (
-                      <span className="inline-flex items-center gap-[5px] px-[8px] py-[3px] rounded-full bg-[var(--surface-secondary)] border border-[var(--border-default)] text-[var(--text-medium)] font-medium">
-                        <span className="w-[6px] h-[6px] rounded-full bg-[var(--text-low)]" />
-                        <span>Opcional:</span>
-                        <strong className="font-semibold text-[var(--text-high)]">
-                          {formatClientListText(
-                            summary.optionalClients,
-                            summary.isAllClients
-                          )}
-                        </strong>
-                      </span>
-                    )}
-                  </>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
