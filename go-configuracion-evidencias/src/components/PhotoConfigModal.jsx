@@ -331,39 +331,19 @@ export default function PhotoConfigModal({
 
                 {/* Quick Bulk Obligatorio Checkbox */}
                 {addedClients.length > 1 && (
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={summary.mode === "all-required"}
-                    onClick={() =>
+                  <DSCheckbox
+                    checked={summary.mode === "all-required"}
+                    label="Todos obligatorios"
+                    ariaLabel="Marcar todos los clientes agregados como obligatorios"
+                    className="self-start sm:self-center"
+                    onChange={() =>
                       handleSetBulkRequirement(
                         summary.mode === "all-required"
                           ? "optional"
                           : "required"
                       )
                     }
-                    className={[
-                      "go-focus h-[32px] px-[10px] rounded-[8px] border inline-flex items-center gap-[8px] text-[12px] leading-[16px] transition-all shrink-0 self-start sm:self-center whitespace-nowrap",
-                      summary.mode === "all-required"
-                        ? "bg-[var(--warning-background)] border-[var(--palette-light-orange-300)] text-[var(--warning-text)] font-semibold"
-                        : "bg-white border-[var(--border-default)] text-[var(--text-medium)] font-medium hover:text-[var(--text-high)] hover:border-[var(--text-medium)]",
-                    ].join(" ")}
-                  >
-                    <span
-                      className={[
-                        "w-[16px] h-[16px] rounded-[4px] inline-flex items-center justify-center transition-colors",
-                        summary.mode === "all-required"
-                          ? "bg-[var(--warning-text)] text-white"
-                          : "bg-white border border-[var(--border-default)]",
-                      ].join(" ")}
-                      aria-hidden="true"
-                    >
-                      {summary.mode === "all-required" && (
-                        <Check size={11} strokeWidth={2.75} />
-                      )}
-                    </span>
-                    <span>Todos obligatorios</span>
-                  </button>
+                  />
                 )}
               </div>
 
@@ -501,40 +481,18 @@ export default function PhotoConfigModal({
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-[8px] shrink-0">
-                            <button
-                              type="button"
-                              role="checkbox"
-                              aria-checked={isRequired}
-                              aria-label={`Marcar obligatorio para ${client.name}`}
-                              onClick={() =>
+                          <div className="flex items-center gap-[12px] shrink-0">
+                            <DSCheckbox
+                              checked={isRequired}
+                              label="Obligatorio"
+                              ariaLabel={`Marcar obligatorio para ${client.name}`}
+                              onChange={() =>
                                 handleSetClientRequirement(
                                   client.id,
                                   isRequired ? "optional" : "required"
                                 )
                               }
-                              className={[
-                                "go-focus h-[32px] px-[10px] rounded-[8px] border inline-flex items-center gap-[8px] text-[12px] leading-[16px] transition-all shrink-0",
-                                isRequired
-                                  ? "bg-[var(--warning-background)] border-[var(--palette-light-orange-300)] text-[var(--warning-text)] font-semibold"
-                                  : "bg-white border-[var(--border-default)] text-[var(--text-medium)] font-medium hover:text-[var(--text-high)] hover:border-[var(--text-medium)]",
-                              ].join(" ")}
-                            >
-                              <span
-                                className={[
-                                  "w-[16px] h-[16px] rounded-[4px] inline-flex items-center justify-center transition-colors",
-                                  isRequired
-                                    ? "bg-[var(--warning-text)] text-white"
-                                    : "bg-white border border-[var(--border-default)]",
-                                ].join(" ")}
-                                aria-hidden="true"
-                              >
-                                {isRequired && (
-                                  <Check size={11} strokeWidth={2.75} />
-                                )}
-                              </span>
-                              <span>Obligatorio</span>
-                            </button>
+                            />
 
                             <button
                               type="button"
@@ -583,5 +541,43 @@ export default function PhotoConfigModal({
         </div>
       </form>
     </div>
+  );
+}
+
+/** Checkbox styled after DS-MA-Go-Backoffice (24x24, 6px radius, #26303b active fill). */
+function DSCheckbox({
+  checked,
+  label,
+  ariaLabel,
+  onChange,
+  className = "",
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={ariaLabel || label}
+      onClick={onChange}
+      className={[
+        "go-focus group inline-flex items-center gap-[8px] rounded-[6px] py-[2px] text-left shrink-0 whitespace-nowrap",
+        className,
+      ].join(" ")}
+    >
+      <span
+        className={[
+          "w-[24px] h-[24px] rounded-[6px] inline-flex items-center justify-center shrink-0 transition-colors",
+          checked
+            ? "bg-[var(--switch-active,#26303b)] text-white"
+            : "bg-white border border-[var(--border-default,#cbd5e1)] group-hover:border-[var(--text-medium,#3e5060)]",
+        ].join(" ")}
+        aria-hidden="true"
+      >
+        {checked && <Check size={16} strokeWidth={2.25} />}
+      </span>
+      <span className="text-[14px] leading-[18px] font-medium text-[var(--text-medium,#3e5060)] group-hover:text-[var(--text-high,#141a1f)]">
+        {label}
+      </span>
+    </button>
   );
 }
