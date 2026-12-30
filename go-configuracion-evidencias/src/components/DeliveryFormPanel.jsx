@@ -159,11 +159,6 @@ export default function DeliveryFormPanel({
                           <span className="text-[14px] leading-[18px] font-semibold text-[var(--text-high)]">
                             {photo.title}
                           </span>
-                          {photo.builtIn && !photo.enabled && (
-                            <span className="inline-flex items-center px-[7px] py-[1px] rounded-full bg-[var(--surface-tertiary)] text-[11px] font-medium text-[var(--text-medium)]">
-                              Inactiva
-                            </span>
-                          )}
                         </div>
 
                         <div className="text-[14px] leading-[18px] text-[var(--text-medium)]">
