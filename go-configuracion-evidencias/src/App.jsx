@@ -308,8 +308,8 @@ export default function App() {
 
         {/* Sticky Unsaved Changes Footer */}
         {unsavedCount > 0 && (
-          <div className="sticky bottom-0 z-20 bg-[var(--surface-paper)] border-t border-[var(--border-default)] shadow-[0px_0px_2px_rgba(0,0,0,0.04),0px_-8px_8px_rgba(0,0,0,0.08)] px-4 sm:px-[44px] lg:px-[64px] py-[12px] flex items-center justify-end gap-[16px] sm:gap-[24px] flex-wrap animate-backdrop">
-            <div className="flex items-center gap-[6px] text-[14px] leading-[18px] font-semibold text-[var(--text-low)] mr-auto sm:mr-0">
+          <div className="sticky bottom-0 z-20 bg-[var(--surface-paper)] border-t border-[var(--border-default)] shadow-[0px_0px_2px_rgba(0,0,0,0.04),0px_-8px_8px_rgba(0,0,0,0.08)] px-4 sm:px-[44px] lg:px-[64px] py-[12px] flex items-center justify-between gap-[16px] sm:gap-[24px] flex-wrap animate-backdrop">
+            <div className="flex items-center gap-[6px] text-[14px] leading-[18px] font-semibold text-[var(--text-low)]">
               <Clock size={16} aria-hidden="true" />
               <span>
                 {unsavedCount}{" "}
@@ -317,7 +317,7 @@ export default function App() {
               </span>
             </div>
 
-            <div className="flex items-center gap-[12px]">
+            <div className="flex items-center gap-[12px] ml-auto">
               <button
                 type="button"
                 onClick={handleDiscardChanges}
