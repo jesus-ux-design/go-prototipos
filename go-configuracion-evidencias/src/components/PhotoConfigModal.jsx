@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronUp, Search, Trash2, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Minus,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 import {
   CLIENTS,
   PHOTO_TYPE_CATALOG,
@@ -95,31 +103,55 @@ export default function PhotoConfigModal({
 
   const autocompleteOptions = useMemo(() => {
     const q = clientSearch.trim().toLowerCase();
-    return CLIENTS.filter((c) => {
-      const alreadyAdded = Boolean(clientRules[c.id]);
-      if (!q) return !alreadyAdded;
-      return c.name.toLowerCase().includes(q);
-    }).map((c) => ({
-      ...c,
-      alreadyAdded: Boolean(clientRules[c.id]),
-    }));
+    return CLIENTS.filter((c) => !q || c.name.toLowerCase().includes(q)).map(
+      (c) => ({
+        ...c,
+        selected: Boolean(clientRules[c.id]),
+      })
+    );
   }, [clientSearch, clientRules]);
+
+  const allVisibleSelected =
+    autocompleteOptions.length > 0 &&
+    autocompleteOptions.every((c) => c.selected);
+  const someVisibleSelected =
+    autocompleteOptions.some((c) => c.selected) && !allVisibleSelected;
 
   const summary = useMemo(
     () => summarizeClientRules(clientRules),
     [clientRules]
   );
 
-  const handleAddClient = (clientId) => {
+  const handleToggleClientSelection = (clientId) => {
     setClientRules((prev) => {
-      if (prev[clientId]) return prev;
+      if (prev[clientId]) {
+        const next = { ...prev };
+        delete next[clientId];
+        return next;
+      }
       return {
         ...prev,
         [clientId]: "optional",
       };
     });
-    setClientSearch("");
-    setAutocompleteOpen(false);
+  };
+
+  const handleToggleSelectAllVisible = () => {
+    setClientRules((prev) => {
+      const next = { ...prev };
+      if (allVisibleSelected) {
+        for (const opt of autocompleteOptions) {
+          delete next[opt.id];
+        }
+      } else {
+        for (const opt of autocompleteOptions) {
+          if (!next[opt.id]) {
+            next[opt.id] = "optional";
+          }
+        }
+      }
+      return next;
+    });
   };
 
   const handleRemoveClient = (clientId) => {
@@ -340,7 +372,7 @@ export default function PhotoConfigModal({
                 )}
               </div>
 
-              {/* Search + Autocomplete to add clients */}
+              {/* Search + Multi-select Dropdown to add/remove clients */}
               <div ref={autocompleteRef} className="relative">
                 <div className="relative">
                   <Search
@@ -352,12 +384,13 @@ export default function PhotoConfigModal({
                     type="text"
                     value={clientSearch}
                     onFocus={() => setAutocompleteOpen(true)}
+                    onClick={() => setAutocompleteOpen(true)}
                     onChange={(e) => {
                       setClientSearch(e.target.value);
                       setAutocompleteOpen(true);
                     }}
-                    placeholder="Buscar cliente para agregar..."
-                    aria-label="Buscar cliente para agregar"
+                    placeholder="Buscar y seleccionar clientes..."
+                    aria-label="Buscar y seleccionar clientes"
                     aria-expanded={autocompleteOpen}
                     aria-autocomplete="list"
                     className={[
@@ -367,7 +400,7 @@ export default function PhotoConfigModal({
                         : "border-[var(--border-default)] hover:border-[var(--text-medium)]",
                     ].join(" ")}
                   />
-                  {clientSearch && (
+                  {clientSearch ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -379,56 +412,77 @@ export default function PhotoConfigModal({
                     >
                       <X size={14} />
                     </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setAutocompleteOpen((v) => !v)}
+                      aria-label={
+                        autocompleteOpen
+                          ? "Cerrar listado de clientes"
+                          : "Abrir listado de clientes"
+                      }
+                      className="absolute right-[8px] top-1/2 -translate-y-1/2 w-[24px] h-[24px] rounded-[6px] inline-flex items-center justify-center text-[var(--text-medium)] hover:text-[var(--text-high)] hover:bg-[var(--surface-secondary)]"
+                    >
+                      {autocompleteOpen ? (
+                        <ChevronUp size={16} />
+                      ) : (
+                        <ChevronDown size={16} />
+                      )}
+                    </button>
                   )}
                 </div>
 
                 {autocompleteOpen && (
                   <div
                     role="listbox"
-                    aria-label="Sugerencias de clientes"
-                    className="absolute left-0 right-0 top-[44px] z-40 bg-[var(--surface-paper)] rounded-[8px] border border-[var(--border-default)] shadow-[0px_0px_4px_rgba(0,0,0,0.04),0px_6px_12px_rgba(0,0,0,0.1)] max-h-[210px] overflow-y-auto py-[4px]"
+                    aria-multiselectable="true"
+                    aria-label="Seleccionar clientes"
+                    className="absolute left-0 right-0 top-[44px] z-40 bg-[var(--surface-paper,white)] rounded-[var(--radius-inputs,8px)] border border-[var(--border-default,#cbd5e1)] shadow-[0px_0px_4px_0px_#0000000a,0px_4px_8px_0px_#0000000f] overflow-hidden"
                   >
-                    {autocompleteOptions.length === 0 ? (
-                      <div className="px-[12px] py-[12px] text-[13px] text-[var(--text-medium)] text-center">
-                        {clientSearch.trim()
-                          ? `No se encontraron clientes para "${clientSearch}".`
-                          : "Ya agregaste todos los clientes disponibles."}
-                      </div>
-                    ) : (
-                      autocompleteOptions.map((client) => (
-                        <button
-                          key={client.id}
-                          type="button"
-                          role="option"
-                          disabled={client.alreadyAdded}
-                          onClick={() => handleAddClient(client.id)}
-                          className={[
-                            "w-full px-[12px] py-[9px] flex items-center justify-between gap-[10px] text-left transition-colors",
-                            client.alreadyAdded
-                              ? "opacity-50 cursor-not-allowed bg-white"
-                              : "bg-white hover:bg-[var(--surface-secondary)]",
-                          ].join(" ")}
-                        >
-                          <span className="flex items-center gap-[10px] min-w-0">
-                            <span
-                              className="w-[24px] h-[24px] rounded-full bg-[var(--surface-secondary)] border border-[var(--border-default)] text-[10px] font-bold text-[var(--text-high)] inline-flex items-center justify-center shrink-0"
-                              aria-hidden="true"
-                            >
-                              {client.short}
+                    <div className="max-h-[264px] overflow-y-auto">
+                      {autocompleteOptions.length === 0 ? (
+                        <div className="p-[12px] text-[14px] leading-[18px] text-[var(--text-medium)] text-center">
+                          No se encontraron clientes para &ldquo;{clientSearch}
+                          &rdquo;.
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={allVisibleSelected}
+                            onClick={handleToggleSelectAllVisible}
+                            className="group w-full p-[12px] border-b border-[var(--border-divider,#cbd5e1)] flex items-center gap-[12px] text-left bg-white hover:bg-[var(--surface-secondary,#f1f5f9)] transition-colors"
+                          >
+                            <DSCheckboxBox
+                              checked={allVisibleSelected}
+                              indeterminate={someVisibleSelected}
+                            />
+                            <span className="text-[16px] leading-[20px] font-normal text-[var(--text-high,#141a1f)] truncate">
+                              Seleccionar todos
                             </span>
-                            <span className="text-[14px] leading-[18px] font-medium text-[var(--text-high)] truncate">
-                              {client.name}
-                            </span>
-                          </span>
+                          </button>
 
-                          {client.alreadyAdded && (
-                            <span className="text-[11px] font-medium px-[8px] py-[2px] rounded-full bg-[var(--surface-secondary)] text-[var(--text-medium)] shrink-0">
-                              Agregado
-                            </span>
-                          )}
-                        </button>
-                      ))
-                    )}
+                          {autocompleteOptions.map((client) => (
+                            <button
+                              key={client.id}
+                              type="button"
+                              role="option"
+                              aria-selected={client.selected}
+                              onClick={() =>
+                                handleToggleClientSelection(client.id)
+                              }
+                              className="group w-full p-[12px] flex items-center gap-[12px] text-left bg-white hover:bg-[var(--surface-secondary,#f1f5f9)] transition-colors"
+                            >
+                              <DSCheckboxBox checked={client.selected} />
+                              <span className="text-[16px] leading-[20px] font-normal text-[var(--text-high,#141a1f)] truncate">
+                                {client.name}
+                              </span>
+                            </button>
+                          ))}
+                        </>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -524,7 +578,29 @@ export default function PhotoConfigModal({
   );
 }
 
-/** Checkbox styled after DS-MA-Go-Backoffice (24x24, 6px radius, #26303b active fill). */
+/** Shared 24x24 checkbox box styled after DS-MA-Go-Backoffice. */
+function DSCheckboxBox({ checked, indeterminate = false }) {
+  const isActive = checked || indeterminate;
+  return (
+    <span
+      className={[
+        "w-[24px] h-[24px] rounded-[6px] inline-flex items-center justify-center shrink-0 transition-colors",
+        isActive
+          ? "bg-[var(--switch-active,#26303b)] text-white"
+          : "bg-white border border-[var(--border-default,#cbd5e1)] group-hover:border-[var(--text-medium,#3e5060)]",
+      ].join(" ")}
+      aria-hidden="true"
+    >
+      {checked ? (
+        <Check size={16} strokeWidth={2.25} />
+      ) : indeterminate ? (
+        <Minus size={16} strokeWidth={2.25} />
+      ) : null}
+    </span>
+  );
+}
+
+/** Checkbox with label styled after DS-MA-Go-Backoffice. */
 function DSCheckbox({
   checked,
   label,
@@ -544,17 +620,7 @@ function DSCheckbox({
         className,
       ].join(" ")}
     >
-      <span
-        className={[
-          "w-[24px] h-[24px] rounded-[6px] inline-flex items-center justify-center shrink-0 transition-colors",
-          checked
-            ? "bg-[var(--switch-active,#26303b)] text-white"
-            : "bg-white border border-[var(--border-default,#cbd5e1)] group-hover:border-[var(--text-medium,#3e5060)]",
-        ].join(" ")}
-        aria-hidden="true"
-      >
-        {checked && <Check size={16} strokeWidth={2.25} />}
-      </span>
+      <DSCheckboxBox checked={checked} />
       <span className="text-[14px] leading-[18px] font-medium text-[var(--text-medium,#3e5060)] group-hover:text-[var(--text-high,#141a1f)]">
         {label}
       </span>
