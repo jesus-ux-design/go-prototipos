@@ -126,7 +126,7 @@ export default function DeliveryFormPanel({
                           ? "Límite máximo de 6 tipos de foto alcanzado"
                           : "Agregar tipo de foto de entrega"
                       }
-                      className="go-focus h-[36px] px-[16px] rounded-[var(--radius-buttons)] bg-[var(--surface-paper)] border border-[var(--border-default)] hover:bg-[var(--surface-secondary)] disabled:opacity-50 disabled:cursor-not-allowed text-[14px] leading-[18px] font-semibold text-[var(--text-high)] inline-flex items-center gap-[6px] transition-colors"
+                      className="go-focus h-[36px] px-[16px] rounded-[var(--radius-buttons)] bg-[var(--surface-paper)] border border-[var(--border-default)] enabled:hover:bg-[var(--surface-hover,#cbd5e133)] disabled:bg-transparent disabled:border-[var(--border-disabled,#cbd5e1)] disabled:text-[var(--text-disabled,#cbd5e1)] disabled:cursor-not-allowed text-[14px] leading-[18px] font-semibold text-[var(--text-high)] inline-flex items-center gap-[6px] transition-colors"
                     >
                       <Plus size={16} aria-hidden="true" />
                       <span>Agregar</span>

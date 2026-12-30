@@ -522,7 +522,7 @@ export default function PhotoConfigModal({
           <button
             type="submit"
             disabled={!canSave}
-            className="h-[44px] min-w-[96px] px-[18px] py-[12px] rounded-[var(--radius-buttons)] bg-[var(--primary-main)] hover:bg-[var(--primary-800)] disabled:opacity-50 disabled:cursor-not-allowed text-white text-[16px] font-semibold leading-[20px] shadow-[0px_3px_3px_rgba(148,163,184,0.15)] transition-colors inline-flex items-center justify-center"
+            className="go-focus h-[44px] min-w-[96px] px-[18px] py-[12px] rounded-[var(--radius-buttons)] bg-[var(--primary-main)] enabled:hover:bg-[var(--primary-800)] disabled:bg-[var(--surface-disabled,#e2e8f080)] disabled:shadow-none disabled:cursor-not-allowed text-[var(--text-low-contrast,white)] text-[16px] font-semibold leading-[20px] shadow-[0px_3px_3px_#94a3b826] transition-colors inline-flex items-center justify-center"
           >
             Guardar
           </button>
