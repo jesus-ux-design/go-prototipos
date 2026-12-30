@@ -428,17 +428,17 @@ function SettingRow({
   );
 }
 
-/** Outlined Chip styled after DS-MA-Go-Backoffice (24px min-height, 100px radius, 1px border, 14px/18px Medium). */
+/** Soft Chip styled after DS-MA-Go-Backoffice (24px min-height, 100px radius, 14px/18px Medium). */
 function DSChip({ tone = "default", children }) {
   const toneClass =
     tone === "warning"
-      ? "border border-[var(--warning-border,#cc6d02)] text-[var(--warning-text,#cc6d02)]"
-      : "border border-[var(--text-medium,#3e5060)] text-[var(--text-medium,#3e5060)]";
+      ? "bg-[var(--warning-background,#fff3e6)] text-[var(--warning-text,#cc6d02)]"
+      : "bg-[var(--surface-tertiary,#e2e8f0)] text-[var(--text-medium,#3e5060)]";
 
   return (
     <span
       className={[
-        "inline-flex items-center justify-center gap-[4px] min-h-[24px] min-w-[24px] px-[var(--spacing-1-5,6px)] py-[var(--spacing-1,4px)] rounded-[100px] bg-transparent text-[14px] leading-[18px] font-medium",
+        "inline-flex items-center justify-center gap-[4px] min-h-[24px] min-w-[24px] px-[var(--spacing-1-5,6px)] py-[var(--spacing-1,4px)] rounded-[100px] text-[14px] leading-[18px] font-medium",
         toneClass,
       ].join(" ")}
     >
