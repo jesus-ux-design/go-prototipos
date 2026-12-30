@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Plus, Search, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Plus, Search, Trash2, X } from "lucide-react";
 import {
   CLIENTS,
   PHOTO_TYPE_CATALOG,
@@ -329,38 +329,41 @@ export default function PhotoConfigModal({
                   </p>
                 </div>
 
-                {/* Quick Bulk Segmented Toggle */}
+                {/* Quick Bulk Obligatorio Checkbox */}
                 {addedClients.length > 1 && (
-                  <div
-                    className="inline-flex items-center p-[3px] rounded-[8px] bg-[var(--surface-secondary)] border border-[var(--border-default)] shrink-0 self-start sm:self-center"
-                    role="group"
-                    aria-label="Aplicar obligatoriedad a todos los clientes agregados"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleSetBulkRequirement("optional")}
-                      className={[
-                        "h-[28px] px-[10px] rounded-[6px] text-[12px] leading-[16px] transition-all whitespace-nowrap",
-                        summary.mode === "all-optional"
-                          ? "bg-white text-[var(--text-high)] font-semibold shadow-xs"
-                          : "text-[var(--text-medium)] font-medium hover:text-[var(--text-high)]",
-                      ].join(" ")}
-                    >
-                      Todas opcionales
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSetBulkRequirement("required")}
-                      className={[
-                        "h-[28px] px-[10px] rounded-[6px] text-[12px] leading-[16px] transition-all whitespace-nowrap",
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={summary.mode === "all-required"}
+                    onClick={() =>
+                      handleSetBulkRequirement(
                         summary.mode === "all-required"
-                          ? "bg-[var(--warning-background)] text-[var(--warning-text)] font-semibold shadow-xs"
-                          : "text-[var(--text-medium)] font-medium hover:text-[var(--text-high)]",
+                          ? "optional"
+                          : "required"
+                      )
+                    }
+                    className={[
+                      "go-focus h-[32px] px-[10px] rounded-[8px] border inline-flex items-center gap-[8px] text-[12px] leading-[16px] transition-all shrink-0 self-start sm:self-center whitespace-nowrap",
+                      summary.mode === "all-required"
+                        ? "bg-[var(--warning-background)] border-[var(--palette-light-orange-300)] text-[var(--warning-text)] font-semibold"
+                        : "bg-white border-[var(--border-default)] text-[var(--text-medium)] font-medium hover:text-[var(--text-high)] hover:border-[var(--text-medium)]",
+                    ].join(" ")}
+                  >
+                    <span
+                      className={[
+                        "w-[16px] h-[16px] rounded-[4px] inline-flex items-center justify-center transition-colors",
+                        summary.mode === "all-required"
+                          ? "bg-[var(--warning-text)] text-white"
+                          : "bg-white border border-[var(--border-default)]",
                       ].join(" ")}
+                      aria-hidden="true"
                     >
-                      Todas obligatorias
-                    </button>
-                  </div>
+                      {summary.mode === "all-required" && (
+                        <Check size={11} strokeWidth={2.75} />
+                      )}
+                    </span>
+                    <span>Todos obligatorios</span>
+                  </button>
                 )}
               </div>
 
@@ -479,7 +482,7 @@ export default function PhotoConfigModal({
                     </div>
                   ) : (
                     addedClients.map((client) => {
-                      const level = clientRules[client.id];
+                      const isRequired = clientRules[client.id] === "required";
 
                       return (
                         <div
@@ -499,55 +502,39 @@ export default function PhotoConfigModal({
                           </div>
 
                           <div className="flex items-center gap-[8px] shrink-0">
-                            <div
-                              role="group"
-                              aria-label={`Obligatoriedad para ${client.name}`}
-                              className="inline-flex items-center p-[2px] rounded-[8px] bg-[var(--surface-secondary)] border border-[var(--border-default)] shrink-0"
+                            <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={isRequired}
+                              aria-label={`Marcar obligatorio para ${client.name}`}
+                              onClick={() =>
+                                handleSetClientRequirement(
+                                  client.id,
+                                  isRequired ? "optional" : "required"
+                                )
+                              }
+                              className={[
+                                "go-focus h-[32px] px-[10px] rounded-[8px] border inline-flex items-center gap-[8px] text-[12px] leading-[16px] transition-all shrink-0",
+                                isRequired
+                                  ? "bg-[var(--warning-background)] border-[var(--palette-light-orange-300)] text-[var(--warning-text)] font-semibold"
+                                  : "bg-white border-[var(--border-default)] text-[var(--text-medium)] font-medium hover:text-[var(--text-high)] hover:border-[var(--text-medium)]",
+                              ].join(" ")}
                             >
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleSetClientRequirement(
-                                    client.id,
-                                    "optional"
-                                  )
-                                }
+                              <span
                                 className={[
-                                  "h-[28px] px-[10px] rounded-[6px] text-[12px] leading-[16px] transition-all",
-                                  level === "optional"
-                                    ? "bg-white text-[var(--text-high)] font-semibold shadow-xs"
-                                    : "text-[var(--text-medium)] font-medium hover:text-[var(--text-high)]",
+                                  "w-[16px] h-[16px] rounded-[4px] inline-flex items-center justify-center transition-colors",
+                                  isRequired
+                                    ? "bg-[var(--warning-text)] text-white"
+                                    : "bg-white border border-[var(--border-default)]",
                                 ].join(" ")}
+                                aria-hidden="true"
                               >
-                                Opcional
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleSetClientRequirement(
-                                    client.id,
-                                    "required"
-                                  )
-                                }
-                                className={[
-                                  "h-[28px] px-[10px] rounded-[6px] text-[12px] leading-[16px] transition-all inline-flex items-center gap-[5px]",
-                                  level === "required"
-                                    ? "bg-[var(--warning-background)] text-[var(--warning-text)] font-semibold shadow-xs"
-                                    : "text-[var(--text-medium)] font-medium hover:text-[var(--text-high)]",
-                                ].join(" ")}
-                              >
-                                <span
-                                  className={[
-                                    "w-[6px] h-[6px] rounded-full",
-                                    level === "required"
-                                      ? "bg-[var(--warning-text)]"
-                                      : "bg-transparent",
-                                  ].join(" ")}
-                                  aria-hidden="true"
-                                />
-                                Obligatoria
-                              </button>
-                            </div>
+                                {isRequired && (
+                                  <Check size={11} strokeWidth={2.75} />
+                                )}
+                              </span>
+                              <span>Obligatorio</span>
+                            </button>
 
                             <button
                               type="button"
