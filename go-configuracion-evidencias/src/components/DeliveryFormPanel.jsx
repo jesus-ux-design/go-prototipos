@@ -1,5 +1,5 @@
 import React from "react";
-import { Plus, Settings, Trash2 } from "lucide-react";
+import { Plus, Settings } from "lucide-react";
 import Switch from "./Switch.jsx";
 import {
   MAX_DELIVERY_PHOTOS,
@@ -13,7 +13,6 @@ export default function DeliveryFormPanel({
   config,
   onToggleDeliveryField,
   onTogglePhotoEnabled,
-  onDeletePhoto,
   onOpenAddPhoto,
   onOpenEditPhoto,
   onToggleNotDeliveredField,
@@ -170,9 +169,7 @@ export default function DeliveryFormPanel({
                           <div
                             className={[
                               "flex flex-wrap items-center gap-x-[16px] gap-y-[8px] pt-[2px]",
-                              photo.builtIn && !photo.enabled
-                                ? "opacity-55"
-                                : "",
+                              !photo.enabled ? "opacity-55" : "",
                             ].join(" ")}
                           >
                             {summary.requiredClients.length > 0 && (
@@ -213,27 +210,13 @@ export default function DeliveryFormPanel({
                           <Settings size={18} />
                         </button>
 
-                        {photo.builtIn ? (
-                          <Switch
-                            checked={photo.enabled}
-                            onChange={(val) =>
-                              onTogglePhotoEnabled(photo.id, val)
-                            }
-                            ariaLabel={`Activar ${photo.title}`}
-                          />
-                        ) : (
-                          <div className="w-[40px] flex items-center justify-end">
-                            <button
-                              type="button"
-                              onClick={() => onDeletePhoto(photo.id)}
-                              aria-label={`Eliminar ${photo.title}`}
-                              title={`Eliminar ${photo.title}`}
-                              className="go-focus w-[36px] h-[36px] rounded-[var(--radius-buttons)] bg-[var(--surface-paper)] border border-[var(--border-default)] hover:bg-[var(--error-background)] hover:border-[var(--error-border)] hover:text-[var(--error-text)] text-[var(--text-high)] inline-flex items-center justify-center transition-colors"
-                            >
-                              <Trash2 size={18} />
-                            </button>
-                          </div>
-                        )}
+                        <Switch
+                          checked={photo.enabled}
+                          onChange={(val) =>
+                            onTogglePhotoEnabled(photo.id, val)
+                          }
+                          ariaLabel={`Activar ${photo.title}`}
+                        />
                       </div>
                     </div>
                   );
