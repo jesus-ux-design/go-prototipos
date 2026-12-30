@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React from "react";
 import { Plus, Settings, Trash2 } from "lucide-react";
 import Switch from "./Switch.jsx";
 import {
@@ -23,33 +23,6 @@ export default function DeliveryFormPanel({
 }) {
   const { delivery, photos, notDelivered, taxesAndFees, planning } = config;
   const maxPhotosReached = photos.length >= MAX_DELIVERY_PHOTOS;
-
-  // "all" | "required" | "optional"
-  const [requirementFilter, setRequirementFilter] = useState("all");
-
-  const photoCounts = useMemo(() => {
-    let withRequired = 0;
-    let onlyOptional = 0;
-
-    for (const p of photos) {
-      const vals = Object.values(p.clientRules || {});
-      if (vals.includes("required")) withRequired += 1;
-      else if (vals.length > 0) onlyOptional += 1;
-    }
-
-    return { total: photos.length, withRequired, onlyOptional };
-  }, [photos]);
-
-  const visiblePhotos = useMemo(() => {
-    return photos.filter((photo) => {
-      const vals = Object.values(photo.clientRules || {});
-      if (requirementFilter === "required") return vals.includes("required");
-      if (requirementFilter === "optional") {
-        return vals.length > 0 && !vals.includes("required");
-      }
-      return true;
-    });
-  }, [photos, requirementFilter]);
 
   return (
     <div className="bg-[var(--surface-paper)] rounded-[8px] p-4 sm:p-[24px] flex flex-col md:flex-row items-start gap-5 md:gap-0 w-full">
@@ -132,9 +105,11 @@ export default function DeliveryFormPanel({
                     <span className="text-[14px] leading-[18px] font-semibold text-[var(--text-high)]">
                       Fotos de entrega
                     </span>
-                    <span className="inline-flex items-center justify-center h-[24px] min-w-[24px] px-[8px] rounded-full bg-[var(--surface-secondary)] text-[14px] leading-[18px] font-medium text-[var(--text-medium)]">
-                      {photos.length}/{MAX_DELIVERY_PHOTOS}
-                    </span>
+                    {delivery.fotosEntregaEnabled && (
+                      <span className="inline-flex items-center justify-center h-[24px] min-w-[24px] px-[8px] rounded-full bg-[var(--surface-secondary)] text-[14px] leading-[18px] font-medium text-[var(--text-medium)]">
+                        {photos.length}/{MAX_DELIVERY_PHOTOS}
+                      </span>
+                    )}
                   </div>
                   <p className="m-0 text-[14px] leading-[18px] text-[var(--text-medium)]">
                     Exige evidencia fotográfica para confirmar la entrega. Elige qué fotos debe tomar el conductor.
@@ -169,167 +144,111 @@ export default function DeliveryFormPanel({
                 </div>
               </div>
 
-              {/* Nested Filter Bar + Photo Types */}
-              {delivery.fotosEntregaEnabled && (
-                <>
-                  {/* Filter bar to inspect required vs optional evidences */}
-                  <div className="bg-[var(--surface-secondary)] border-b border-[var(--border-default)] pl-[24px] sm:pl-[32px] pr-[16px] py-[10px] flex flex-wrap items-center gap-[6px]">
+              {/* Nested Photo Types */}
+              {delivery.fotosEntregaEnabled &&
+                photos.map((photo) => {
+                  const summary = summarizeClientRules(photo.clientRules);
+
+                  return (
                     <div
-                      className="inline-flex items-center gap-[6px] flex-wrap"
-                      role="group"
-                      aria-label="Filtrar evidencias por obligatoriedad"
+                      key={photo.id}
+                      className="bg-[var(--surface-secondary)] border-b border-[var(--border-default)] pl-[24px] sm:pl-[32px] pr-[16px] py-[16px] flex items-start sm:items-center justify-between gap-[12px]"
                     >
-                      {[
-                        { id: "all", label: `Todas (${photoCounts.total})` },
-                        {
-                          id: "required",
-                          label: `Obligatorias (${photoCounts.withRequired})`,
-                        },
-                        {
-                          id: "optional",
-                          label: `Opcionales (${photoCounts.onlyOptional})`,
-                        },
-                      ].map((f) => {
-                        const active = requirementFilter === f.id;
-                        return (
-                          <button
-                            key={f.id}
-                            type="button"
-                            onClick={() => setRequirementFilter(f.id)}
-                            className={[
-                              "h-[28px] px-[10px] rounded-full text-[12px] leading-[16px] transition-colors border",
-                              active
-                                ? "bg-[var(--palette-light-neutral-800,#202831)] border-[var(--palette-light-neutral-800,#202831)] text-white font-semibold"
-                                : "bg-white border-[var(--border-default)] text-[var(--text-medium)] font-medium hover:text-[var(--text-high)]",
-                            ].join(" ")}
-                          >
-                            {f.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                      <div className="flex flex-col gap-[6px] flex-1 min-w-0">
+                        <div className="flex items-center gap-[8px] flex-wrap">
+                          <span className="text-[14px] leading-[18px] font-semibold text-[var(--text-high)]">
+                            {photo.title}
+                          </span>
+                          {photo.builtIn && !photo.enabled && (
+                            <span className="inline-flex items-center px-[7px] py-[1px] rounded-full bg-[var(--surface-tertiary)] text-[11px] font-medium text-[var(--text-medium)]">
+                              Inactiva
+                            </span>
+                          )}
+                        </div>
 
-                  {visiblePhotos.length === 0 ? (
-                    <div className="bg-[var(--surface-secondary)] border-b border-[var(--border-default)] pl-[24px] sm:pl-[32px] pr-[16px] py-[20px] flex items-center justify-between gap-[12px] flex-wrap">
-                      <span className="text-[13px] text-[var(--text-medium)]">
-                        No hay evidencias que coincidan con el filtro seleccionado.
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setRequirementFilter("all")}
-                        className="text-[13px] font-semibold text-[var(--primary-main)] hover:underline"
-                      >
-                        Ver todas
-                      </button>
-                    </div>
-                  ) : (
-                    visiblePhotos.map((photo) => {
-                      const summary = summarizeClientRules(photo.clientRules);
+                        <div className="text-[14px] leading-[18px] text-[var(--text-medium)]">
+                          {photo.description}
+                        </div>
 
-                      return (
+                        {/* Clear breakdown of Obligatoria vs Opcional clients */}
                         <div
-                          key={photo.id}
-                          className="bg-[var(--surface-secondary)] border-b border-[var(--border-default)] pl-[24px] sm:pl-[32px] pr-[16px] py-[16px] flex items-start sm:items-center justify-between gap-[12px]"
+                          className={[
+                            "flex flex-wrap items-center gap-[6px] pt-[2px]",
+                            photo.builtIn && !photo.enabled
+                              ? "opacity-55"
+                              : "",
+                          ].join(" ")}
                         >
-                          <div className="flex flex-col gap-[6px] flex-1 min-w-0">
-                            <div className="flex items-center gap-[8px] flex-wrap">
-                              <span className="text-[14px] leading-[18px] font-semibold text-[var(--text-high)]">
-                                {photo.title}
+                          {summary.requiredClients.length > 0 && (
+                            <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-[var(--warning-background)] border border-[var(--palette-light-orange-300)] text-[12px] leading-[16px] font-medium text-[var(--warning-text)]">
+                              <span
+                                className="w-[6px] h-[6px] rounded-full bg-[var(--warning-text)]"
+                                aria-hidden="true"
+                              />
+                              <span>Obligatoria:</span>
+                              <strong className="font-semibold text-[var(--text-high)]">
+                                {formatClientListText(
+                                  summary.requiredClients,
+                                  summary.isAllClients
+                                )}
+                              </strong>
+                            </span>
+                          )}
+
+                          {summary.optionalClients.length > 0 && (
+                            <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-white border border-[var(--border-default)] text-[12px] leading-[16px] font-medium text-[var(--text-medium)]">
+                              <span
+                                className="w-[6px] h-[6px] rounded-full bg-[var(--text-low)]"
+                                aria-hidden="true"
+                              />
+                              <span>Opcional:</span>
+                              <span className="font-medium text-[var(--text-high)]">
+                                {formatClientListText(
+                                  summary.optionalClients,
+                                  summary.isAllClients
+                                )}
                               </span>
-                              {photo.builtIn && !photo.enabled && (
-                                <span className="inline-flex items-center px-[7px] py-[1px] rounded-full bg-[var(--surface-tertiary)] text-[11px] font-medium text-[var(--text-medium)]">
-                                  Inactiva
-                                </span>
-                              )}
-                            </div>
+                            </span>
+                          )}
+                        </div>
+                      </div>
 
-                            <div className="text-[14px] leading-[18px] text-[var(--text-medium)]">
-                              {photo.description}
-                            </div>
+                      <div className="flex items-center gap-[8px] shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onOpenEditPhoto(photo)}
+                          aria-label={`Configurar ${photo.title}`}
+                          title={`Configurar ${photo.title}`}
+                          className="go-focus w-[36px] h-[36px] rounded-[var(--radius-buttons)] bg-[var(--surface-paper)] border border-[var(--border-default)] hover:bg-[var(--surface-tertiary)] text-[var(--text-high)] inline-flex items-center justify-center transition-colors"
+                        >
+                          <Settings size={18} />
+                        </button>
 
-                            {/* Clear breakdown of Obligatoria vs Opcional clients */}
-                            <div
-                              className={[
-                                "flex flex-wrap items-center gap-[6px] pt-[2px]",
-                                photo.builtIn && !photo.enabled
-                                  ? "opacity-55"
-                                  : "",
-                              ].join(" ")}
-                            >
-                              {summary.requiredClients.length > 0 && (
-                                <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-[var(--warning-background)] border border-[var(--palette-light-orange-300)] text-[12px] leading-[16px] font-medium text-[var(--warning-text)]">
-                                  <span
-                                    className="w-[6px] h-[6px] rounded-full bg-[var(--warning-text)]"
-                                    aria-hidden="true"
-                                  />
-                                  <span>Obligatoria:</span>
-                                  <strong className="font-semibold text-[var(--text-high)]">
-                                    {formatClientListText(
-                                      summary.requiredClients,
-                                      summary.isAllClients
-                                    )}
-                                  </strong>
-                                </span>
-                              )}
-
-                              {summary.optionalClients.length > 0 && (
-                                <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-white border border-[var(--border-default)] text-[12px] leading-[16px] font-medium text-[var(--text-medium)]">
-                                  <span
-                                    className="w-[6px] h-[6px] rounded-full bg-[var(--text-low)]"
-                                    aria-hidden="true"
-                                  />
-                                  <span>Opcional:</span>
-                                  <span className="font-medium text-[var(--text-high)]">
-                                    {formatClientListText(
-                                      summary.optionalClients,
-                                      summary.isAllClients
-                                    )}
-                                  </span>
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-[8px] shrink-0">
+                        {photo.builtIn ? (
+                          <Switch
+                            checked={photo.enabled}
+                            onChange={(val) =>
+                              onTogglePhotoEnabled(photo.id, val)
+                            }
+                            ariaLabel={`Activar ${photo.title}`}
+                          />
+                        ) : (
+                          <div className="w-[40px] flex items-center justify-end">
                             <button
                               type="button"
-                              onClick={() => onOpenEditPhoto(photo)}
-                              aria-label={`Configurar ${photo.title}`}
-                              title={`Configurar ${photo.title}`}
-                              className="go-focus w-[36px] h-[36px] rounded-[var(--radius-buttons)] bg-[var(--surface-paper)] border border-[var(--border-default)] hover:bg-[var(--surface-tertiary)] text-[var(--text-high)] inline-flex items-center justify-center transition-colors"
+                              onClick={() => onDeletePhoto(photo.id)}
+                              aria-label={`Eliminar ${photo.title}`}
+                              title={`Eliminar ${photo.title}`}
+                              className="go-focus w-[36px] h-[36px] rounded-[var(--radius-buttons)] bg-[var(--surface-paper)] border border-[var(--border-default)] hover:bg-[var(--error-background)] hover:border-[var(--error-border)] hover:text-[var(--error-text)] text-[var(--text-high)] inline-flex items-center justify-center transition-colors"
                             >
-                              <Settings size={18} />
+                              <Trash2 size={18} />
                             </button>
-
-                            {photo.builtIn ? (
-                              <Switch
-                                checked={photo.enabled}
-                                onChange={(val) =>
-                                  onTogglePhotoEnabled(photo.id, val)
-                                }
-                                ariaLabel={`Activar ${photo.title}`}
-                              />
-                            ) : (
-                              <div className="w-[40px] flex items-center justify-end">
-                                <button
-                                  type="button"
-                                  onClick={() => onDeletePhoto(photo.id)}
-                                  aria-label={`Eliminar ${photo.title}`}
-                                  title={`Eliminar ${photo.title}`}
-                                  className="go-focus w-[36px] h-[36px] rounded-[var(--radius-buttons)] bg-[var(--surface-paper)] border border-[var(--border-default)] hover:bg-[var(--error-background)] hover:border-[var(--error-border)] hover:text-[var(--error-text)] text-[var(--text-high)] inline-flex items-center justify-center transition-colors"
-                                >
-                                  <Trash2 size={18} />
-                                </button>
-                              </div>
-                            )}
                           </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </>
-              )}
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
 
               <SettingRow
                 title="Firma digital del receptor"
