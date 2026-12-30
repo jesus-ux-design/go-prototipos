@@ -177,35 +177,23 @@ export default function DeliveryFormPanel({
                             ].join(" ")}
                           >
                             {summary.requiredClients.length > 0 && (
-                              <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-[var(--warning-background)] border border-[var(--palette-light-orange-300)] text-[12px] leading-[16px] font-medium text-[var(--warning-text)]">
-                                <span
-                                  className="w-[6px] h-[6px] rounded-full bg-[var(--warning-text)]"
-                                  aria-hidden="true"
-                                />
-                                <span>Obligatoria:</span>
-                                <strong className="font-semibold text-[var(--text-high)]">
-                                  {formatClientListText(
-                                    summary.requiredClients,
-                                    summary.isAllClients
-                                  )}
-                                </strong>
-                              </span>
+                              <DSChip tone="warning">
+                                Obligatoria:{" "}
+                                {formatClientListText(
+                                  summary.requiredClients,
+                                  summary.isAllClients
+                                )}
+                              </DSChip>
                             )}
 
                             {summary.optionalClients.length > 0 && (
-                              <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-white border border-[var(--border-default)] text-[12px] leading-[16px] font-medium text-[var(--text-medium)]">
-                                <span
-                                  className="w-[6px] h-[6px] rounded-full bg-[var(--text-low)]"
-                                  aria-hidden="true"
-                                />
-                                <span>Opcional:</span>
-                                <span className="font-medium text-[var(--text-high)]">
-                                  {formatClientListText(
-                                    summary.optionalClients,
-                                    summary.isAllClients
-                                  )}
-                                </span>
-                              </span>
+                              <DSChip tone="default">
+                                Opcional:{" "}
+                                {formatClientListText(
+                                  summary.optionalClients,
+                                  summary.isAllClients
+                                )}
+                              </DSChip>
                             )}
                           </div>
                         )}
@@ -437,5 +425,24 @@ function SettingRow({
         ariaLabel={title}
       />
     </div>
+  );
+}
+
+/** Soft Chip styled after DS-MA-Go-Backoffice (24px min-height, 100px radius, 14px/18px Medium). */
+function DSChip({ tone = "default", children }) {
+  const toneClass =
+    tone === "warning"
+      ? "bg-[var(--warning-background,#fff3e6)] text-[var(--warning-text,#cc6d02)]"
+      : "bg-[var(--surface-tertiary,#e2e8f0)] text-[var(--text-medium,#3e5060)]";
+
+  return (
+    <span
+      className={[
+        "inline-flex items-center justify-center gap-[4px] min-h-[24px] min-w-[24px] px-[var(--spacing-1-5,6px)] py-[var(--spacing-1,4px)] rounded-[100px] text-[14px] leading-[18px] font-medium",
+        toneClass,
+      ].join(" ")}
+    >
+      {children}
+    </span>
   );
 }
