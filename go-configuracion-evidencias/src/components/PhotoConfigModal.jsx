@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronUp, Minus, Search, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, Search, Trash2, X } from "lucide-react";
 import {
   CLIENTS,
   PHOTO_TYPE_CATALOG,
-  buildUniformClientRules,
   summarizeClientRules,
 } from "../data/configData.js";
 
@@ -38,20 +37,22 @@ export default function PhotoConfigModal({
         PHOTO_TYPE_CATALOG[0].typeId
   );
   const [clientRules, setClientRules] = useState(() =>
-    isAdd
-      ? buildUniformClientRules("optional")
-      : { ...(initialPhoto?.clientRules || buildUniformClientRules("optional")) }
+    isAdd ? {} : { ...(initialPhoto?.clientRules || {}) }
   );
 
   const [typeDropdownOpen, setTypeDropdownOpen] = useState(false);
   const [clientSearch, setClientSearch] = useState("");
+  const [autocompleteOpen, setAutocompleteOpen] = useState(false);
   const typeDropdownRef = useRef(null);
+  const autocompleteRef = useRef(null);
 
   useEffect(() => {
     const handleKey = (e) => {
       if (e.key === "Escape") {
         if (typeDropdownOpen) {
           setTypeDropdownOpen(false);
+        } else if (autocompleteOpen) {
+          setAutocompleteOpen(false);
         } else {
           onClose?.();
         }
@@ -59,7 +60,7 @@ export default function PhotoConfigModal({
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [onClose, typeDropdownOpen]);
+  }, [onClose, typeDropdownOpen, autocompleteOpen]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -68,6 +69,12 @@ export default function PhotoConfigModal({
         !typeDropdownRef.current.contains(e.target)
       ) {
         setTypeDropdownOpen(false);
+      }
+      if (
+        autocompleteRef.current &&
+        !autocompleteRef.current.contains(e.target)
+      ) {
+        setAutocompleteOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -81,45 +88,44 @@ export default function PhotoConfigModal({
     [selectedTypeId]
   );
 
-  const filteredClients = useMemo(() => {
+  const addedClients = useMemo(
+    () => CLIENTS.filter((c) => Boolean(clientRules[c.id])),
+    [clientRules]
+  );
+
+  const autocompleteOptions = useMemo(() => {
     const q = clientSearch.trim().toLowerCase();
-    if (!q) return CLIENTS;
-    return CLIENTS.filter((c) => c.name.toLowerCase().includes(q));
-  }, [clientSearch]);
+    return CLIENTS.filter((c) => {
+      const alreadyAdded = Boolean(clientRules[c.id]);
+      if (!q) return !alreadyAdded;
+      return c.name.toLowerCase().includes(q);
+    }).map((c) => ({
+      ...c,
+      alreadyAdded: Boolean(clientRules[c.id]),
+    }));
+  }, [clientSearch, clientRules]);
 
   const summary = useMemo(
     () => summarizeClientRules(clientRules),
     [clientRules]
   );
 
-  const allChecked = summary.totalActive === CLIENTS.length;
-  const someChecked = summary.totalActive > 0 && !allChecked;
-
-  const handleToggleAllClients = () => {
-    if (allChecked) {
-      setClientRules({});
-    } else {
-      const targetLevel =
-        summary.mode === "all-required" ? "required" : "optional";
-      setClientRules((prev) => {
-        const next = {};
-        for (const c of CLIENTS) {
-          next[c.id] = prev[c.id] || targetLevel;
-        }
-        return next;
-      });
-    }
+  const handleAddClient = (clientId) => {
+    setClientRules((prev) => {
+      if (prev[clientId]) return prev;
+      return {
+        ...prev,
+        [clientId]: "optional",
+      };
+    });
+    setClientSearch("");
+    setAutocompleteOpen(false);
   };
 
-  const handleToggleClientActive = (clientId) => {
+  const handleRemoveClient = (clientId) => {
     setClientRules((prev) => {
       const next = { ...prev };
-      if (next[clientId]) {
-        delete next[clientId];
-      } else {
-        next[clientId] =
-          summary.mode === "all-required" ? "required" : "optional";
-      }
+      delete next[clientId];
       return next;
     });
   };
@@ -134,10 +140,9 @@ export default function PhotoConfigModal({
   const handleSetBulkRequirement = (level) => {
     setClientRules((prev) => {
       const activeIds = Object.keys(prev);
-      const targetIds =
-        activeIds.length > 0 ? activeIds : CLIENTS.map((c) => c.id);
+      if (activeIds.length === 0) return prev;
       const next = {};
-      for (const id of targetIds) {
+      for (const id of activeIds) {
         next[id] = level;
       }
       return next;
@@ -325,124 +330,175 @@ export default function PhotoConfigModal({
                 </div>
 
                 {/* Quick Bulk Segmented Toggle */}
-                <div
-                  className="inline-flex items-center p-[3px] rounded-[8px] bg-[var(--surface-secondary)] border border-[var(--border-default)] shrink-0 self-start sm:self-center"
-                  role="group"
-                  aria-label="Aplicar obligatoriedad a todos los clientes seleccionados"
-                >
-                  <button
-                    type="button"
-                    onClick={() => handleSetBulkRequirement("optional")}
-                    className={[
-                      "h-[28px] px-[10px] rounded-[6px] text-[12px] leading-[16px] transition-all whitespace-nowrap",
-                      summary.mode === "all-optional"
-                        ? "bg-white text-[var(--text-high)] font-semibold shadow-xs"
-                        : "text-[var(--text-medium)] font-medium hover:text-[var(--text-high)]",
-                    ].join(" ")}
+                {addedClients.length > 1 && (
+                  <div
+                    className="inline-flex items-center p-[3px] rounded-[8px] bg-[var(--surface-secondary)] border border-[var(--border-default)] shrink-0 self-start sm:self-center"
+                    role="group"
+                    aria-label="Aplicar obligatoriedad a todos los clientes agregados"
                   >
-                    Todas opcionales
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSetBulkRequirement("required")}
-                    className={[
-                      "h-[28px] px-[10px] rounded-[6px] text-[12px] leading-[16px] transition-all whitespace-nowrap",
-                      summary.mode === "all-required"
-                        ? "bg-[var(--warning-background)] text-[var(--warning-text)] font-semibold shadow-xs"
-                        : "text-[var(--text-medium)] font-medium hover:text-[var(--text-high)]",
-                    ].join(" ")}
-                  >
-                    Todas obligatorias
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSetBulkRequirement("optional")}
+                      className={[
+                        "h-[28px] px-[10px] rounded-[6px] text-[12px] leading-[16px] transition-all whitespace-nowrap",
+                        summary.mode === "all-optional"
+                          ? "bg-white text-[var(--text-high)] font-semibold shadow-xs"
+                          : "text-[var(--text-medium)] font-medium hover:text-[var(--text-high)]",
+                      ].join(" ")}
+                    >
+                      Todas opcionales
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSetBulkRequirement("required")}
+                      className={[
+                        "h-[28px] px-[10px] rounded-[6px] text-[12px] leading-[16px] transition-all whitespace-nowrap",
+                        summary.mode === "all-required"
+                          ? "bg-[var(--warning-background)] text-[var(--warning-text)] font-semibold shadow-xs"
+                          : "text-[var(--text-medium)] font-medium hover:text-[var(--text-high)]",
+                      ].join(" ")}
+                    >
+                      Todas obligatorias
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* Per-client Matrix Box */}
-              <div className="border border-[var(--border-default)] rounded-[8px] overflow-hidden">
-                {/* Matrix Header: Select all + Search */}
-                <div className="bg-[var(--surface-secondary)] border-b border-[var(--border-default)] px-[14px] py-[10px] flex flex-col sm:flex-row sm:items-center justify-between gap-[10px]">
-                  <button
-                    type="button"
-                    onClick={handleToggleAllClients}
-                    className="inline-flex items-center gap-[10px] text-left text-[13px] font-semibold text-[var(--text-high)]"
-                  >
-                    <CheckboxBox
-                      checked={allChecked}
-                      indeterminate={someChecked}
-                    />
-                    <span>
-                      Todos los clientes ({summary.totalActive}/{CLIENTS.length})
-                    </span>
-                  </button>
-
-                  <div className="relative w-full sm:w-[200px]">
-                    <Search
-                      size={15}
-                      className="absolute left-[10px] top-1/2 -translate-y-1/2 text-[var(--text-low)] pointer-events-none"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="text"
-                      value={clientSearch}
-                      onChange={(e) => setClientSearch(e.target.value)}
-                      placeholder="Buscar cliente..."
-                      aria-label="Buscar cliente"
-                      className="go-focus w-full h-[32px] pl-[32px] pr-[10px] rounded-[6px] bg-white border border-[var(--border-default)] text-[13px] text-[var(--text-high)] placeholder:text-[var(--text-low)]"
-                    />
-                  </div>
+              {/* Search + Autocomplete to add clients */}
+              <div ref={autocompleteRef} className="relative">
+                <div className="relative">
+                  <Search
+                    size={16}
+                    className="absolute left-[12px] top-1/2 -translate-y-1/2 text-[var(--text-low)] pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={clientSearch}
+                    onFocus={() => setAutocompleteOpen(true)}
+                    onChange={(e) => {
+                      setClientSearch(e.target.value);
+                      setAutocompleteOpen(true);
+                    }}
+                    placeholder="Buscar cliente para agregar..."
+                    aria-label="Buscar cliente para agregar"
+                    aria-expanded={autocompleteOpen}
+                    aria-autocomplete="list"
+                    className={[
+                      "go-focus w-full h-[40px] pl-[36px] pr-[36px] rounded-[8px] bg-white border text-[14px] leading-[18px] text-[var(--text-high)] placeholder:text-[var(--text-low)] transition-colors",
+                      autocompleteOpen
+                        ? "border-[var(--text-high)]"
+                        : "border-[var(--border-default)] hover:border-[var(--text-medium)]",
+                    ].join(" ")}
+                  />
+                  {clientSearch && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setClientSearch("");
+                        setAutocompleteOpen(true);
+                      }}
+                      aria-label="Limpiar búsqueda"
+                      className="absolute right-[8px] top-1/2 -translate-y-1/2 w-[24px] h-[24px] rounded-[6px] inline-flex items-center justify-center text-[var(--text-low)] hover:text-[var(--text-high)] hover:bg-[var(--surface-secondary)]"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
                 </div>
 
-                {/* Client Rows */}
-                <div className="divide-y divide-[var(--border-default)] max-h-[240px] overflow-y-auto bg-white">
-                  {filteredClients.length === 0 ? (
-                    <div className="px-[14px] py-[16px] text-[13px] text-[var(--text-medium)] text-center">
-                      No se encontraron clientes para &ldquo;{clientSearch}&rdquo;.
-                    </div>
-                  ) : (
-                    filteredClients.map((client) => {
-                      const level = clientRules[client.id]; // "required" | "optional" | undefined
-                      const isActive = Boolean(level);
-
-                      return (
-                        <div
+                {autocompleteOpen && (
+                  <div
+                    role="listbox"
+                    aria-label="Sugerencias de clientes"
+                    className="absolute left-0 right-0 top-[44px] z-40 bg-[var(--surface-paper)] rounded-[8px] border border-[var(--border-default)] shadow-[0px_0px_4px_rgba(0,0,0,0.04),0px_6px_12px_rgba(0,0,0,0.1)] max-h-[210px] overflow-y-auto py-[4px]"
+                  >
+                    {autocompleteOptions.length === 0 ? (
+                      <div className="px-[12px] py-[12px] text-[13px] text-[var(--text-medium)] text-center">
+                        {clientSearch.trim()
+                          ? `No se encontraron clientes para "${clientSearch}".`
+                          : "Ya agregaste todos los clientes disponibles."}
+                      </div>
+                    ) : (
+                      autocompleteOptions.map((client) => (
+                        <button
                           key={client.id}
+                          type="button"
+                          role="option"
+                          disabled={client.alreadyAdded}
+                          onClick={() => handleAddClient(client.id)}
                           className={[
-                            "px-[14px] py-[10px] flex items-center justify-between gap-[12px] transition-colors",
-                            isActive
-                              ? "bg-white"
-                              : "bg-[var(--surface-secondary)]/45",
+                            "w-full px-[12px] py-[9px] flex items-center justify-between gap-[10px] text-left transition-colors",
+                            client.alreadyAdded
+                              ? "opacity-50 cursor-not-allowed bg-white"
+                              : "bg-white hover:bg-[var(--surface-secondary)]",
                           ].join(" ")}
                         >
-                          <button
-                            type="button"
-                            onClick={() => handleToggleClientActive(client.id)}
-                            className="flex items-center gap-[10px] min-w-0 text-left flex-1"
-                          >
-                            <CheckboxBox checked={isActive} />
+                          <span className="flex items-center gap-[10px] min-w-0">
                             <span
-                              className={[
-                                "w-[26px] h-[26px] rounded-full text-[11px] font-bold inline-flex items-center justify-center shrink-0",
-                                isActive
-                                  ? "bg-[var(--surface-secondary)] text-[var(--text-high)] border border-[var(--border-default)]"
-                                  : "bg-[var(--surface-secondary)] text-[var(--text-low)]",
-                              ].join(" ")}
+                              className="w-[24px] h-[24px] rounded-full bg-[var(--surface-secondary)] border border-[var(--border-default)] text-[10px] font-bold text-[var(--text-high)] inline-flex items-center justify-center shrink-0"
                               aria-hidden="true"
                             >
                               {client.short}
                             </span>
-                            <span
-                              className={[
-                                "text-[14px] leading-[18px] truncate",
-                                isActive
-                                  ? "font-medium text-[var(--text-high)]"
-                                  : "font-normal text-[var(--text-low)]",
-                              ].join(" ")}
-                            >
+                            <span className="text-[14px] leading-[18px] font-medium text-[var(--text-high)] truncate">
                               {client.name}
                             </span>
-                          </button>
+                          </span>
 
-                          {isActive ? (
+                          {client.alreadyAdded ? (
+                            <span className="text-[11px] font-medium px-[8px] py-[2px] rounded-full bg-[var(--surface-secondary)] text-[var(--text-medium)] shrink-0">
+                              Agregado
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-[4px] text-[12px] font-semibold text-[var(--primary-main)] shrink-0">
+                              <Plus size={14} aria-hidden="true" />
+                              Agregar
+                            </span>
+                          )}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Added Clients List */}
+              <div className="border border-[var(--border-default)] rounded-[8px] overflow-hidden">
+                {addedClients.length > 0 && (
+                  <div className="bg-[var(--surface-secondary)] border-b border-[var(--border-default)] px-[14px] py-[8px] flex items-center justify-between">
+                    <span className="text-[12px] leading-[16px] font-semibold text-[var(--text-medium)]">
+                      Clientes agregados ({addedClients.length})
+                    </span>
+                  </div>
+                )}
+
+                <div className="divide-y divide-[var(--border-default)] max-h-[220px] overflow-y-auto bg-white">
+                  {addedClients.length === 0 ? (
+                    <div className="px-[16px] py-[22px] text-[13px] leading-[18px] text-[var(--text-medium)] text-center">
+                      Aún no hay clientes agregados. Busca un cliente arriba y haz clic para agregarlo.
+                    </div>
+                  ) : (
+                    addedClients.map((client) => {
+                      const level = clientRules[client.id];
+
+                      return (
+                        <div
+                          key={client.id}
+                          className="px-[14px] py-[10px] flex items-center justify-between gap-[12px] bg-white"
+                        >
+                          <div className="flex items-center gap-[10px] min-w-0 flex-1">
+                            <span
+                              className="w-[26px] h-[26px] rounded-full text-[11px] font-bold inline-flex items-center justify-center shrink-0 bg-[var(--surface-secondary)] text-[var(--text-high)] border border-[var(--border-default)]"
+                              aria-hidden="true"
+                            >
+                              {client.short}
+                            </span>
+                            <span className="text-[14px] leading-[18px] font-medium text-[var(--text-high)] truncate">
+                              {client.name}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-[8px] shrink-0">
                             <div
                               role="group"
                               aria-label={`Obligatoriedad para ${client.name}`}
@@ -492,11 +548,17 @@ export default function PhotoConfigModal({
                                 Obligatoria
                               </button>
                             </div>
-                          ) : (
-                            <span className="text-[12px] text-[var(--text-low)] pr-[6px]">
-                              No aplica
-                            </span>
-                          )}
+
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveClient(client.id)}
+                              aria-label={`Remover ${client.name}`}
+                              title={`Remover ${client.name}`}
+                              className="go-focus w-[32px] h-[32px] rounded-[8px] bg-white border border-[var(--border-default)] hover:bg-[var(--error-background)] hover:border-[var(--error-border)] hover:text-[var(--error-text)] text-[var(--text-medium)] inline-flex items-center justify-center transition-colors"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
                         </div>
                       );
                     })
@@ -507,7 +569,7 @@ export default function PhotoConfigModal({
               {summary.totalActive === 0 && (
                 <div className="text-[12px]">
                   <span className="text-[var(--error-text)] font-medium">
-                    Selecciona al menos un cliente para guardar esta evidencia.
+                    Agrega al menos un cliente para guardar esta evidencia.
                   </span>
                 </div>
               )}
@@ -534,25 +596,5 @@ export default function PhotoConfigModal({
         </div>
       </form>
     </div>
-  );
-}
-
-function CheckboxBox({ checked, indeterminate = false }) {
-  return (
-    <span
-      className={[
-        "w-[20px] h-[20px] rounded-[5px] shrink-0 inline-flex items-center justify-center transition-colors",
-        checked || indeterminate
-          ? "bg-[var(--palette-light-neutral-700,#26303b)] text-white"
-          : "bg-white border border-[var(--border-default,#cbd5e1)]",
-      ].join(" ")}
-      aria-hidden="true"
-    >
-      {checked ? (
-        <Check size={13} strokeWidth={2.5} />
-      ) : indeterminate ? (
-        <Minus size={13} strokeWidth={2.5} />
-      ) : null}
-    </span>
   );
 }

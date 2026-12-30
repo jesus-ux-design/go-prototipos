@@ -166,46 +166,49 @@ export default function DeliveryFormPanel({
                         </div>
 
                         {/* Clear breakdown of Obligatoria vs Opcional clients */}
-                        <div
-                          className={[
-                            "flex flex-wrap items-center gap-[6px] pt-[2px]",
-                            photo.builtIn && !photo.enabled
-                              ? "opacity-55"
-                              : "",
-                          ].join(" ")}
-                        >
-                          {summary.requiredClients.length > 0 && (
-                            <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-[var(--warning-background)] border border-[var(--palette-light-orange-300)] text-[12px] leading-[16px] font-medium text-[var(--warning-text)]">
-                              <span
-                                className="w-[6px] h-[6px] rounded-full bg-[var(--warning-text)]"
-                                aria-hidden="true"
-                              />
-                              <span>Obligatoria:</span>
-                              <strong className="font-semibold text-[var(--text-high)]">
-                                {formatClientListText(
-                                  summary.requiredClients,
-                                  summary.isAllClients
-                                )}
-                              </strong>
-                            </span>
-                          )}
-
-                          {summary.optionalClients.length > 0 && (
-                            <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-white border border-[var(--border-default)] text-[12px] leading-[16px] font-medium text-[var(--text-medium)]">
-                              <span
-                                className="w-[6px] h-[6px] rounded-full bg-[var(--text-low)]"
-                                aria-hidden="true"
-                              />
-                              <span>Opcional:</span>
-                              <span className="font-medium text-[var(--text-high)]">
-                                {formatClientListText(
-                                  summary.optionalClients,
-                                  summary.isAllClients
-                                )}
+                        {(summary.requiredClients.length > 0 ||
+                          summary.optionalClients.length > 0) && (
+                          <div
+                            className={[
+                              "flex flex-wrap items-center gap-[6px] pt-[2px]",
+                              photo.builtIn && !photo.enabled
+                                ? "opacity-55"
+                                : "",
+                            ].join(" ")}
+                          >
+                            {summary.requiredClients.length > 0 && (
+                              <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-[var(--warning-background)] border border-[var(--palette-light-orange-300)] text-[12px] leading-[16px] font-medium text-[var(--warning-text)]">
+                                <span
+                                  className="w-[6px] h-[6px] rounded-full bg-[var(--warning-text)]"
+                                  aria-hidden="true"
+                                />
+                                <span>Obligatoria:</span>
+                                <strong className="font-semibold text-[var(--text-high)]">
+                                  {formatClientListText(
+                                    summary.requiredClients,
+                                    summary.isAllClients
+                                  )}
+                                </strong>
                               </span>
-                            </span>
-                          )}
-                        </div>
+                            )}
+
+                            {summary.optionalClients.length > 0 && (
+                              <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full bg-white border border-[var(--border-default)] text-[12px] leading-[16px] font-medium text-[var(--text-medium)]">
+                                <span
+                                  className="w-[6px] h-[6px] rounded-full bg-[var(--text-low)]"
+                                  aria-hidden="true"
+                                />
+                                <span>Opcional:</span>
+                                <span className="font-medium text-[var(--text-high)]">
+                                  {formatClientListText(
+                                    summary.optionalClients,
+                                    summary.isAllClients
+                                  )}
+                                </span>
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-[8px] shrink-0">

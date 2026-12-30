@@ -5,6 +5,10 @@ export const CLIENTS = [
   { id: "amazon", name: "Amazon", short: "AZ" },
   { id: "aliexpress", name: "Aliexpress", short: "AX" },
   { id: "walmart", name: "Walmart", short: "WM" },
+  { id: "mercadolibre", name: "Mercado Libre", short: "ML" },
+  { id: "temu", name: "Temu", short: "TM" },
+  { id: "falabella", name: "Falabella", short: "FB" },
+  { id: "zara", name: "Zara", short: "ZR" },
 ];
 
 export const PHOTO_TYPE_CATALOG = [
@@ -64,7 +68,7 @@ export const INITIAL_BUILT_IN_PHOTOS = [
     modalDescription: "Evidencia del paquete en el punto de entrega.",
     enabled: true,
     builtIn: true,
-    clientRules: buildUniformClientRules("optional"),
+    clientRules: { shein: "optional", amazon: "optional" },
   },
   {
     id: "paquete",
@@ -74,7 +78,7 @@ export const INITIAL_BUILT_IN_PHOTOS = [
     modalDescription: "Evidencia del domicilio de entrega.",
     enabled: false,
     builtIn: true,
-    clientRules: buildUniformClientRules("optional"),
+    clientRules: { walmart: "optional" },
   },
   {
     id: "otros",
@@ -84,7 +88,7 @@ export const INITIAL_BUILT_IN_PHOTOS = [
     modalDescription: "Permite o exige fotos adicionales que el conductor considere necesarias.",
     enabled: true,
     builtIn: true,
-    clientRules: buildUniformClientRules("optional"),
+    clientRules: { shein: "optional", aliexpress: "optional" },
   },
 ];
 
