@@ -32,7 +32,11 @@ export default function PhotoConfigModal({
   }, [availableOptions]);
 
   const [selectedTypeId, setSelectedTypeId] = useState(() =>
-    isAdd ? firstAvailableType : initialPhoto?.typeId || ""
+    isAdd
+      ? firstAvailableType
+      : initialPhoto?.standardTypeId ||
+        initialPhoto?.typeId ||
+        PHOTO_TYPE_CATALOG[0].typeId
   );
   const [clientRules, setClientRules] = useState(() =>
     isAdd
@@ -162,6 +166,7 @@ export default function PhotoConfigModal({
     } else {
       onSave?.({
         id: initialPhoto.id,
+        standardTypeId: selectedCatalogItem.typeId,
         clientRules,
       });
     }
@@ -188,7 +193,9 @@ export default function PhotoConfigModal({
               id="photo-modal-title"
               className="m-0 text-[20px] leading-[24px] font-semibold text-[var(--text-high)]"
             >
-              {isAdd ? "Agregar fotos de entrega" : "Configurar foto de entrega"}
+              {isAdd
+                ? "Agregar fotos de entrega"
+                : `Configurar ${initialPhoto?.title || "foto de entrega"}`}
             </h2>
             <p className="m-0 text-[14px] leading-[18px] text-[var(--text-medium)]">
               Define a qué clientes aplica esta evidencia y si para cada uno es obligatoria u opcional.
@@ -207,102 +214,105 @@ export default function PhotoConfigModal({
         {/* Content */}
         <div className="p-[24px] bg-[var(--surface-paper)] flex flex-col gap-[16px]">
           <div className="border border-[var(--border-default)] rounded-[8px]">
-            {/* Row 1: Tipo de foto (add) or Photo summary (edit) */}
+            {/* Row 1: Tipo de foto (add) or Nombre estándar (edit) */}
             <div className="border-b border-[var(--border-default)] p-[20px] flex flex-col sm:flex-row sm:items-center justify-between gap-[12px]">
               <div className="flex flex-col gap-[4px] flex-1 min-w-0">
                 <div className="text-[14px] leading-[18px] font-semibold text-[var(--text-high)]">
-                  {isAdd ? "Tipo de foto de entrega*" : initialPhoto?.title}
+                  {isAdd ? "Tipo de foto de entrega*" : "Nombre estándar"}
                 </div>
                 <div className="text-[14px] leading-[18px] text-[var(--text-medium)]">
                   {isAdd
                     ? "Define el tipo de evidencia fotográfica que se solicitará al conductor."
-                    : initialPhoto?.modalDescription || initialPhoto?.description}
+                    : "Define si es obligatorio solicitar identificación al receptor."}
                 </div>
               </div>
 
-              {isAdd && (
-                <div
-                  ref={typeDropdownRef}
-                  className="relative w-full sm:w-[244px] shrink-0"
+              <div
+                ref={typeDropdownRef}
+                className="relative w-full sm:w-[260px] shrink-0"
+              >
+                <button
+                  type="button"
+                  onClick={() => setTypeDropdownOpen((v) => !v)}
+                  aria-haspopup="listbox"
+                  aria-expanded={typeDropdownOpen}
+                  className={[
+                    "w-full h-[44px] px-[12px] rounded-[8px] bg-white border flex items-center justify-between gap-[8px] text-left text-[16px] leading-[20px] text-[var(--text-high)] transition-colors",
+                    typeDropdownOpen
+                      ? "border-[var(--text-high)]"
+                      : "border-[var(--border-default)] hover:border-[var(--text-medium)]",
+                  ].join(" ")}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setTypeDropdownOpen((v) => !v)}
-                    aria-haspopup="listbox"
-                    aria-expanded={typeDropdownOpen}
-                    className={[
-                      "w-full h-[44px] px-[12px] rounded-[8px] bg-white border flex items-center justify-between gap-[8px] text-left text-[16px] leading-[20px] text-[var(--text-high)] transition-colors",
-                      typeDropdownOpen
-                        ? "border-[var(--text-high)]"
-                        : "border-[var(--border-default)] hover:border-[var(--text-medium)]",
-                    ].join(" ")}
-                  >
-                    <span className="truncate">
-                      {selectedCatalogItem.optionLabel}
-                    </span>
-                    {typeDropdownOpen ? (
-                      <ChevronUp
-                        size={20}
-                        className="shrink-0 text-[var(--text-medium)]"
-                      />
-                    ) : (
-                      <ChevronDown
-                        size={20}
-                        className="shrink-0 text-[var(--text-medium)]"
-                      />
-                    )}
-                  </button>
-
-                  {typeDropdownOpen && (
-                    <div
-                      role="listbox"
-                      aria-label="Tipos de foto de entrega"
-                      className="absolute left-0 right-0 top-[48px] z-40 bg-[var(--surface-paper)] rounded-[8px] border border-[var(--border-default)] shadow-[0px_0px_4px_rgba(0,0,0,0.04),0px_4px_8px_rgba(0,0,0,0.08)] overflow-hidden py-[2px]"
-                    >
-                      {availableOptions.map((opt) => {
-                        const isSelected = opt.typeId === selectedTypeId;
-                        return (
-                          <button
-                            key={opt.typeId}
-                            type="button"
-                            role="option"
-                            aria-selected={isSelected}
-                            disabled={opt.alreadyAdded}
-                            onClick={() => {
-                              setSelectedTypeId(opt.typeId);
-                              setTypeDropdownOpen(false);
-                            }}
-                            className={[
-                              "w-full px-[12px] py-[11px] flex items-center justify-between gap-[8px] text-left text-[16px] leading-[20px] transition-colors",
-                              opt.alreadyAdded
-                                ? "opacity-45 cursor-not-allowed text-[var(--text-low)]"
-                                : isSelected
-                                  ? "bg-[var(--surface-secondary)] text-[var(--text-high)] font-medium"
-                                  : "bg-white text-[var(--text-high)] hover:bg-[var(--surface-secondary)]",
-                            ].join(" ")}
-                          >
-                            <span className="truncate">{opt.optionLabel}</span>
-                            {opt.alreadyAdded && (
-                              <span className="text-[11px] font-medium px-[6px] py-[2px] rounded-full bg-[var(--surface-secondary)] text-[var(--text-medium)] shrink-0">
-                                Agregada
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
+                  <span className="truncate">
+                    {selectedCatalogItem.optionLabel}
+                  </span>
+                  {typeDropdownOpen ? (
+                    <ChevronUp
+                      size={20}
+                      className="shrink-0 text-[var(--text-medium)]"
+                    />
+                  ) : (
+                    <ChevronDown
+                      size={20}
+                      className="shrink-0 text-[var(--text-medium)]"
+                    />
                   )}
-                </div>
-              )}
+                </button>
+
+                {typeDropdownOpen && (
+                  <div
+                    role="listbox"
+                    aria-label={
+                      isAdd
+                        ? "Tipos de foto de entrega"
+                        : "Opciones de nombre estándar"
+                    }
+                    className="absolute left-0 right-0 top-[48px] z-40 bg-[var(--surface-paper)] rounded-[8px] border border-[var(--border-default)] shadow-[0px_0px_4px_rgba(0,0,0,0.04),0px_4px_8px_rgba(0,0,0,0.08)] overflow-hidden py-[2px]"
+                  >
+                    {availableOptions.map((opt) => {
+                      const isDisabled = isAdd && opt.alreadyAdded;
+                      const isSelected = opt.typeId === selectedTypeId;
+                      return (
+                        <button
+                          key={opt.typeId}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          disabled={isDisabled}
+                          onClick={() => {
+                            setSelectedTypeId(opt.typeId);
+                            setTypeDropdownOpen(false);
+                          }}
+                          className={[
+                            "w-full px-[12px] py-[11px] flex items-center justify-between gap-[8px] text-left text-[16px] leading-[20px] transition-colors",
+                            isDisabled
+                              ? "opacity-45 cursor-not-allowed text-[var(--text-low)]"
+                              : isSelected
+                                ? "bg-[var(--surface-secondary)] text-[var(--text-high)] font-medium"
+                                : "bg-white text-[var(--text-high)] hover:bg-[var(--surface-secondary)]",
+                          ].join(" ")}
+                        >
+                          <span className="truncate">{opt.optionLabel}</span>
+                          {isDisabled && (
+                            <span className="text-[11px] font-medium px-[6px] py-[2px] rounded-full bg-[var(--surface-secondary)] text-[var(--text-medium)] shrink-0">
+                              Agregada
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Row 2: Clientes y obligatoriedad por cliente */}
+            {/* Row 2: Aplicar a (Clientes y obligatoriedad) */}
             <div className="p-[20px] flex flex-col gap-[14px]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[10px]">
                 <div className="flex flex-col gap-[4px]">
                   <div className="flex items-center gap-[8px] flex-wrap">
                     <span className="text-[14px] leading-[18px] font-semibold text-[var(--text-high)]">
-                      Clientes y obligatoriedad
+                      Aplicar a
                     </span>
                     {summary.mode === "mixed" && (
                       <span className="inline-flex items-center px-[8px] py-[2px] rounded-full bg-[var(--info-background)] text-[var(--info-text)] text-[11px] font-semibold">
@@ -311,8 +321,7 @@ export default function PhotoConfigModal({
                     )}
                   </div>
                   <p className="m-0 text-[13px] leading-[18px] text-[var(--text-medium)]">
-                    Marca los clientes aplicables y define para cada uno si la foto es{" "}
-                    <strong>Opcional</strong> u <strong>Obligatoria</strong>.
+                    Agrega los clientes que desees y define su obligatoriedad.
                   </p>
                 </div>
 

@@ -40,6 +40,7 @@ function countConfigChanges(saved, draft) {
       const prev = savedById.get(p.id);
       if (
         prev.enabled !== p.enabled ||
+        (prev.standardTypeId || null) !== (p.standardTypeId || null) ||
         !areClientRulesEqual(prev.clientRules, p.clientRules)
       ) {
         count += 1;
@@ -172,6 +173,7 @@ export default function App() {
           return {
             ...p,
             enabled: hasAnyRequired ? true : p.enabled,
+            standardTypeId: payload.standardTypeId ?? p.standardTypeId,
             clientRules: payload.clientRules,
           };
         }),

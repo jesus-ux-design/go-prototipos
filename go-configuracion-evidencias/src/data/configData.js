@@ -58,6 +58,7 @@ export function buildUniformClientRules(level = "optional", clientIds = null) {
 export const INITIAL_BUILT_IN_PHOTOS = [
   {
     id: "domicilio",
+    standardTypeId: "dni",
     title: "Domicilio",
     description: "Evidencia del paquete en el punto de entrega.",
     modalDescription: "Evidencia del paquete en el punto de entrega.",
@@ -67,6 +68,7 @@ export const INITIAL_BUILT_IN_PHOTOS = [
   },
   {
     id: "paquete",
+    standardTypeId: "comprobante_entrega",
     title: "Paquete",
     description: "Evidencia del domicilio de entrega (soporte de entrega).",
     modalDescription: "Evidencia del domicilio de entrega.",
@@ -76,6 +78,7 @@ export const INITIAL_BUILT_IN_PHOTOS = [
   },
   {
     id: "otros",
+    standardTypeId: "dni",
     title: "Otros",
     description: "Permite o exige fotos adicionales que el conductor considere necesarias.",
     modalDescription: "Permite o exige fotos adicionales que el conductor considere necesarias.",
