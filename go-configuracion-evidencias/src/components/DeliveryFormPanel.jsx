@@ -20,6 +20,7 @@ export default function DeliveryFormPanel({
   onTogglePlanningField,
 }) {
   const { delivery, photos, notDelivered, taxesAndFees, planning } = config;
+  const activePhotosCount = photos.filter((p) => p.enabled).length;
   const maxPhotosReached = photos.length >= MAX_DELIVERY_PHOTOS;
 
   return (
@@ -105,7 +106,7 @@ export default function DeliveryFormPanel({
                     </span>
                     {delivery.fotosEntregaEnabled && (
                       <span className="inline-flex items-center justify-center h-[24px] min-w-[24px] px-[8px] rounded-full bg-[var(--surface-secondary)] text-[14px] leading-[18px] font-medium text-[var(--text-medium)]">
-                        {photos.length}/{MAX_DELIVERY_PHOTOS}
+                        {activePhotosCount}/{MAX_DELIVERY_PHOTOS}
                       </span>
                     )}
                   </div>
