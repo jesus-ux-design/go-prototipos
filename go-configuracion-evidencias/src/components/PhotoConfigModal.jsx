@@ -234,7 +234,7 @@ export default function PhotoConfigModal({
                 : `Configurar ${initialPhoto?.title || "foto de entrega"}`}
             </h2>
             <p className="m-0 text-[14px] leading-[18px] text-[var(--text-medium)]">
-              Define a qué clientes aplica esta evidencia y si para cada uno es obligatoria u opcional.
+              Define a qué clientes aplica esta evidencia y si para cada uno es requerida u opcional.
             </p>
           </div>
           <button
@@ -350,16 +350,16 @@ export default function PhotoConfigModal({
                     Aplicar a
                   </div>
                   <p className="m-0 text-[13px] leading-[18px] text-[var(--text-medium)]">
-                    Agrega los clientes que desees y define su obligatoriedad.
+                    Agrega los clientes que desees y marca cuáles son requeridos.
                   </p>
                 </div>
 
-                {/* Quick Bulk Obligatorio Checkbox */}
+                {/* Quick Bulk Requerido Checkbox */}
                 {addedClients.length > 1 && (
                   <DSCheckbox
                     checked={summary.mode === "all-required"}
-                    label="Todos obligatorios"
-                    ariaLabel="Marcar todos los clientes agregados como obligatorios"
+                    label="Todos requeridos"
+                    ariaLabel="Marcar todos los clientes agregados como requeridos"
                     className="self-start sm:self-center"
                     onChange={() =>
                       handleSetBulkRequirement(
@@ -504,8 +504,8 @@ export default function PhotoConfigModal({
                           <div className="flex items-center gap-[12px] shrink-0">
                             <DSCheckbox
                               checked={isRequired}
-                              label="Obligatorio"
-                              ariaLabel={`Marcar obligatorio para ${client.name}`}
+                              label="Requerido"
+                              ariaLabel={`Marcar requerido para ${client.name}`}
                               onChange={() =>
                                 handleSetClientRequirement(
                                   client.id,

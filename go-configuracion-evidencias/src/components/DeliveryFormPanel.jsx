@@ -175,7 +175,7 @@ export default function DeliveryFormPanel({
                           >
                             {summary.requiredClients.length > 0 && (
                               <ClientChipGroup
-                                label="Obligatoria:"
+                                label="Requerido:"
                                 tone="warning"
                                 clients={summary.requiredClients}
                                 showAllLabel={

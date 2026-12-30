@@ -463,7 +463,7 @@ export function Topbar({ onResetDemo, onActionInfo }) {
             <ol className="text-[12px] text-[var(--text-medium)] pl-[16px] m-0 flex flex-col gap-[6px] leading-[17px]">
               <li>Activa el switch <strong>Fotos de entrega</strong> para desplegar los tipos de foto.</li>
               <li>Haz clic en <strong>+ Agregar</strong> para añadir un nuevo tipo de foto (ej. <em>Documento (DNI)</em>) y elegir clientes.</li>
-              <li>Usa el ícono de engranaje en cualquier fila (ej. <em>Paquete</em>) para marcarla como obligatoria.</li>
+              <li>Usa el ícono de engranaje en cualquier fila (ej. <em>Paquete</em>) para marcarla como requerida.</li>
               <li>Revisa el contador en la barra inferior y confirma con <strong>Guardar cambios</strong> o <strong>Descartar</strong>.</li>
             </ol>
             <button
