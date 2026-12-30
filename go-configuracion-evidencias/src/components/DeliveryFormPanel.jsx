@@ -164,39 +164,55 @@ export default function DeliveryFormPanel({
                           {photo.description}
                         </div>
 
-                        {/* Clear breakdown of Obligatoria vs Opcional clients */}
-                        {(summary.requiredClients.length > 0 ||
-                          summary.optionalClients.length > 0) && (
+                        {/* Clear breakdown of Requerido vs Opcional clients */}
+                        {photo.applyScope !== "custom" ? (
                           <div
                             className={[
                               "flex flex-wrap items-center gap-x-[16px] gap-y-[8px] pt-[2px]",
                               !photo.enabled ? "opacity-55" : "",
                             ].join(" ")}
                           >
-                            {summary.requiredClients.length > 0 && (
-                              <ClientChipGroup
-                                label="Requerido:"
-                                tone="warning"
-                                clients={summary.requiredClients}
-                                showAllLabel={
-                                  summary.isAllClients &&
-                                  summary.optionalClients.length === 0
-                                }
-                              />
-                            )}
-
-                            {summary.optionalClients.length > 0 && (
-                              <ClientChipGroup
-                                label="Opcional:"
-                                tone="default"
-                                clients={summary.optionalClients}
-                                showAllLabel={
-                                  summary.isAllClients &&
-                                  summary.requiredClients.length === 0
-                                }
-                              />
-                            )}
+                            <ClientChipGroup
+                              label={photo.allRequired ? "Requerido:" : "Opcional:"}
+                              tone={photo.allRequired ? "warning" : "default"}
+                              clients={[]}
+                              showAllLabel
+                            />
                           </div>
+                        ) : (
+                          (summary.requiredClients.length > 0 ||
+                            summary.optionalClients.length > 0) && (
+                            <div
+                              className={[
+                                "flex flex-wrap items-center gap-x-[16px] gap-y-[8px] pt-[2px]",
+                                !photo.enabled ? "opacity-55" : "",
+                              ].join(" ")}
+                            >
+                              {summary.requiredClients.length > 0 && (
+                                <ClientChipGroup
+                                  label="Requerido:"
+                                  tone="warning"
+                                  clients={summary.requiredClients}
+                                  showAllLabel={
+                                    summary.isAllClients &&
+                                    summary.optionalClients.length === 0
+                                  }
+                                />
+                              )}
+
+                              {summary.optionalClients.length > 0 && (
+                                <ClientChipGroup
+                                  label="Opcional:"
+                                  tone="default"
+                                  clients={summary.optionalClients}
+                                  showAllLabel={
+                                    summary.isAllClients &&
+                                    summary.requiredClients.length === 0
+                                  }
+                                />
+                              )}
+                            </div>
+                          )
                         )}
                       </div>
 

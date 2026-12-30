@@ -94,7 +94,9 @@ export const INITIAL_BUILT_IN_PHOTOS = [
     modalDescription: "Evidencia del paquete en el punto de entrega.",
     enabled: true,
     builtIn: true,
-    clientRules: { shein: "optional", shopee: "optional" },
+    applyScope: "all",
+    allRequired: false,
+    clientRules: {},
   },
   {
     id: "paquete",
@@ -104,7 +106,9 @@ export const INITIAL_BUILT_IN_PHOTOS = [
     modalDescription: "Evidencia del domicilio de entrega.",
     enabled: false,
     builtIn: true,
-    clientRules: { seko: "optional" },
+    applyScope: "all",
+    allRequired: false,
+    clientRules: {},
   },
   {
     id: "otros",
@@ -114,7 +118,9 @@ export const INITIAL_BUILT_IN_PHOTOS = [
     modalDescription: "Permite o exige fotos adicionales que el conductor considere necesarias.",
     enabled: true,
     builtIn: true,
-    clientRules: { shein: "optional", aliexpress: "optional" },
+    applyScope: "all",
+    allRequired: false,
+    clientRules: {},
   },
 ];
 

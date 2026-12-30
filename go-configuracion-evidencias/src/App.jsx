@@ -38,10 +38,17 @@ function countConfigChanges(saved, draft) {
       count += 1;
     } else {
       const prev = savedById.get(p.id);
+      const prevScope = prev.applyScope || "all";
+      const nextScope = p.applyScope || "all";
+      const rulesChanged =
+        prevScope !== nextScope ||
+        (nextScope === "all"
+          ? Boolean(prev.allRequired) !== Boolean(p.allRequired)
+          : !areClientRulesEqual(prev.clientRules, p.clientRules));
       if (
         prev.enabled !== p.enabled ||
         (prev.standardTypeId || null) !== (p.standardTypeId || null) ||
-        !areClientRulesEqual(prev.clientRules, p.clientRules)
+        rulesChanged
       ) {
         count += 1;
       }
@@ -144,7 +151,9 @@ export default function App() {
         modalDescription: payload.description,
         enabled: true,
         builtIn: false,
-        clientRules: payload.clientRules,
+        applyScope: payload.applyScope || "all",
+        allRequired: Boolean(payload.allRequired),
+        clientRules: payload.clientRules || {},
       };
 
       setDraftConfig((prev) => {
@@ -163,9 +172,12 @@ export default function App() {
       setModalState(null);
       showToast(`"${payload.title}" agregado a Fotos de entrega.`);
     } else if (modalState?.mode === "edit") {
-      const hasAnyRequired = Object.values(payload.clientRules || {}).some(
-        (v) => v === "required"
-      );
+      const hasAnyRequired =
+        payload.applyScope === "all"
+          ? Boolean(payload.allRequired)
+          : Object.values(payload.clientRules || {}).some(
+              (v) => v === "required"
+            );
       setDraftConfig((prev) => ({
         ...prev,
         photos: prev.photos.map((p) => {
@@ -174,7 +186,9 @@ export default function App() {
             ...p,
             enabled: hasAnyRequired ? true : p.enabled,
             standardTypeId: payload.standardTypeId ?? p.standardTypeId,
-            clientRules: payload.clientRules,
+            applyScope: payload.applyScope || "all",
+            allRequired: Boolean(payload.allRequired),
+            clientRules: payload.clientRules || {},
           };
         }),
       }));
