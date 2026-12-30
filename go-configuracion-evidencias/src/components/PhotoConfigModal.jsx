@@ -314,15 +314,8 @@ export default function PhotoConfigModal({
             <div className="p-[20px] flex flex-col gap-[14px]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-[10px]">
                 <div className="flex flex-col gap-[4px]">
-                  <div className="flex items-center gap-[8px] flex-wrap">
-                    <span className="text-[14px] leading-[18px] font-semibold text-[var(--text-high)]">
-                      Aplicar a
-                    </span>
-                    {summary.mode === "mixed" && (
-                      <span className="inline-flex items-center px-[8px] py-[2px] rounded-full bg-[var(--info-background)] text-[var(--info-text)] text-[11px] font-semibold">
-                        Regla mixta
-                      </span>
-                    )}
+                  <div className="text-[14px] leading-[18px] font-semibold text-[var(--text-high)]">
+                    Aplicar a
                   </div>
                   <p className="m-0 text-[13px] leading-[18px] text-[var(--text-medium)]">
                     Agrega los clientes que desees y define su obligatoriedad.
