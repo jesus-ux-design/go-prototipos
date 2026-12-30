@@ -525,9 +525,7 @@ export default function PhotoConfigModal({
                     <div className="divide-y divide-[var(--border-default)] max-h-[220px] overflow-y-auto bg-white">
                       {addedClients.length === 0 ? (
                         <div className="px-[16px] py-[22px] text-[13px] leading-[18px] text-[var(--text-medium)] text-center">
-                          Aún no hay clientes seleccionados. Necesitas al menos
-                          uno para guardar esta evidencia. Busca un cliente
-                          arriba y haz clic para agregarlo.
+                          Selecciona a qué clientes aplica esta evidencia.
                         </div>
                       ) : (
                         addedClients.map((client) => {
