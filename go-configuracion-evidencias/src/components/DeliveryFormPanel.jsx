@@ -4,7 +4,6 @@ import Switch from "./Switch.jsx";
 import {
   MAX_DELIVERY_PHOTOS,
   MODULE_SUBTABS,
-  formatClientListText,
   summarizeClientRules,
 } from "../data/configData.js";
 
@@ -170,30 +169,34 @@ export default function DeliveryFormPanel({
                           summary.optionalClients.length > 0) && (
                           <div
                             className={[
-                              "flex flex-wrap items-center gap-[6px] pt-[2px]",
+                              "flex flex-wrap items-center gap-x-[16px] gap-y-[8px] pt-[2px]",
                               photo.builtIn && !photo.enabled
                                 ? "opacity-55"
                                 : "",
                             ].join(" ")}
                           >
                             {summary.requiredClients.length > 0 && (
-                              <DSChip tone="warning">
-                                Obligatoria:{" "}
-                                {formatClientListText(
-                                  summary.requiredClients,
-                                  summary.isAllClients
-                                )}
-                              </DSChip>
+                              <ClientChipGroup
+                                label="Obligatoria:"
+                                tone="warning"
+                                clients={summary.requiredClients}
+                                showAllLabel={
+                                  summary.isAllClients &&
+                                  summary.optionalClients.length === 0
+                                }
+                              />
                             )}
 
                             {summary.optionalClients.length > 0 && (
-                              <DSChip tone="default">
-                                Opcional:{" "}
-                                {formatClientListText(
-                                  summary.optionalClients,
-                                  summary.isAllClients
-                                )}
-                              </DSChip>
+                              <ClientChipGroup
+                                label="Opcional:"
+                                tone="default"
+                                clients={summary.optionalClients}
+                                showAllLabel={
+                                  summary.isAllClients &&
+                                  summary.requiredClients.length === 0
+                                }
+                              />
                             )}
                           </div>
                         )}
@@ -428,7 +431,27 @@ function SettingRow({
   );
 }
 
-/** Soft Chip styled after DS-MA-Go-Backoffice (24px min-height, 100px radius, 14px/18px Medium). */
+/** Group of client chips prefixed by a separate requirement label. */
+function ClientChipGroup({ label, tone, clients, showAllLabel = false }) {
+  return (
+    <div className="inline-flex flex-wrap items-center gap-[6px]">
+      <span className="text-[13px] leading-[18px] font-medium text-[var(--text-medium,#3e5060)]">
+        {label}
+      </span>
+      {showAllLabel ? (
+        <DSChip tone={tone}>Todos los clientes</DSChip>
+      ) : (
+        clients.map((client) => (
+          <DSChip key={client.id} tone={tone}>
+            {client.name}
+          </DSChip>
+        ))
+      )}
+    </div>
+  );
+}
+
+/** Soft Chip styled after DS-MA-Go-Backoffice (24px height, 100px radius, 14px/18px Medium). */
 function DSChip({ tone = "default", children }) {
   const toneClass =
     tone === "warning"
@@ -438,7 +461,7 @@ function DSChip({ tone = "default", children }) {
   return (
     <span
       className={[
-        "inline-flex items-center justify-center gap-[4px] min-h-[24px] min-w-[24px] px-[var(--spacing-1-5,6px)] py-[var(--spacing-1,4px)] rounded-[100px] text-[14px] leading-[18px] font-medium",
+        "inline-flex items-center justify-center gap-[4px] h-[24px] min-w-[24px] px-[var(--spacing-1-5,6px)] py-[var(--spacing-1,4px)] rounded-[100px] text-[14px] leading-[18px] font-medium whitespace-nowrap",
         toneClass,
       ].join(" ")}
     >
