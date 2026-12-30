@@ -445,8 +445,13 @@ export default function PhotoConfigModal({
 
                 <div className="divide-y divide-[var(--border-default)] max-h-[220px] overflow-y-auto bg-white">
                   {addedClients.length === 0 ? (
-                    <div className="px-[16px] py-[22px] text-[13px] leading-[18px] text-[var(--text-medium)] text-center">
-                      Aún no hay clientes agregados. Busca un cliente arriba y haz clic para agregarlo.
+                    <div className="px-[16px] py-[22px] text-[13px] leading-[18px] text-[var(--text-medium)] text-center flex flex-col gap-[4px]">
+                      <span>
+                        Aún no hay clientes agregados. Busca un cliente arriba y haz clic para agregarlo.
+                      </span>
+                      <span className="text-[12px] font-medium text-[var(--text-medium)]">
+                        Agrega al menos un cliente para guardar esta evidencia.
+                      </span>
                     </div>
                   ) : (
                     addedClients.map((client) => {
@@ -498,14 +503,6 @@ export default function PhotoConfigModal({
                   )}
                 </div>
               </div>
-
-              {summary.totalActive === 0 && (
-                <div className="text-[12px]">
-                  <span className="text-[var(--error-text)] font-medium">
-                    Agrega al menos un cliente para guardar esta evidencia.
-                  </span>
-                </div>
-              )}
             </div>
           </div>
         </div>
